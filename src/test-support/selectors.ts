@@ -18,6 +18,8 @@ export const SELECTORS = {
   NUMBERED_LIST_BTN: `${RTE}-numbered-list`,
   CODE_BLOCK_BTN: `${RTE}-code-block`,
   TOOLBAR_SEPARATOR: `${RTE}-toolbar-separator`,
+  /** The toolbar's scrolling row of buttons. */
+  TOOLBAR_ROW: `${RTE}-toolbar-row`,
   FULLSCREEN_BTN: `${RTE}-fullscreen`,
   FULLSCREEN_DIALOG,
   FULLSCREEN_SAVE_BTN: `${RTE}-fullscreen-save`,
@@ -54,5 +56,8 @@ export const SELECTORS = {
     DELETE_ROW: `${RTE_TABLE}-delete-row`,
     DELETE_COLUMN: `${RTE_TABLE}-delete-column`,
     DELETE: `${RTE_TABLE}-delete`,
+    /** The toolbar's own buttons, shown beside the menu when there's room. */
+    DELETE_ROW_BTN: `${RTE_TABLE}-delete-row-btn`,
+    DELETE_COLUMN_BTN: `${RTE_TABLE}-delete-column-btn`,
   },
 } as const

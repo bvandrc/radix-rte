@@ -1,3 +1,4 @@
+import { mockResizeObserver } from '@bvandrc/react-toolkit/test-support'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { findChildren, type TiptapEditorHTMLElement } from '@tiptap/core'
@@ -219,6 +220,113 @@ describe('Tables', () => {
       await insertTable(user, editor)
 
       await clickTableMenuItem(user, TABLE.DELETE_COLUMN)
+
+      expect(editor.querySelectorAll('table th')).toHaveLength(2)
+      expect(editor.querySelectorAll('table td')).toHaveLength(4)
+    })
+  })
+
+  describe('Delete buttons in the toolbar', () => {
+    /** Every element's layout width -- the buttons always shown, and the delete pair, alike. */
+    const CONTENT_WIDTH = 40
+    /** Toolbar rows exactly wide enough for the delete pair, and a pixel short. */
+    const ROW_WIDTH = {
+      ROOMY: 2 * CONTENT_WIDTH,
+      CRAMPED: 2 * CONTENT_WIDTH - 1,
+    } as const
+
+    /** Lays the toolbar's row out `width` wide, around contents of `CONTENT_WIDTH`. */
+    const mockRowWidth = (width: number) => {
+      // Pinned rather than left to the page's real layout, so a font or style
+      // change can't move a case to the other side of the line. The row is the
+      // only element whose `clientWidth` the toolbar reads.
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(
+        CONTENT_WIDTH
+      )
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(
+        width
+      )
+    }
+
+    /** The toolbar's delete buttons a user can reach, by their accessible names. */
+    const queryDeleteButtons = () =>
+      ['Delete row', 'Delete column'].map((name) =>
+        screen.queryByRole('button', { name })
+      )
+
+    it('shows neither outside a table', async () => {
+      mockRowWidth(ROW_WIDTH.ROOMY)
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+
+      await user.click(editor)
+
+      expect(screen.queryByTestId(TABLE.DELETE_ROW_BTN)).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId(TABLE.DELETE_COLUMN_BTN)
+      ).not.toBeInTheDocument()
+    })
+
+    it('shows both in a table when the toolbar has room', async () => {
+      mockRowWidth(ROW_WIDTH.ROOMY)
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+
+      await insertTable(user, editor)
+
+      for (const button of queryDeleteButtons()) {
+        expect(button).toBeInTheDocument()
+      }
+    })
+
+    it('leaves both to the menu when the toolbar lacks the room', async () => {
+      mockRowWidth(ROW_WIDTH.CRAMPED)
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+
+      await insertTable(user, editor)
+
+      for (const button of queryDeleteButtons()) {
+        expect(button).not.toBeInTheDocument()
+      }
+    })
+
+    it('hides both once the toolbar narrows past them', async () => {
+      const resize = mockResizeObserver()
+      mockRowWidth(ROW_WIDTH.ROOMY)
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertTable(user, editor)
+
+      mockRowWidth(ROW_WIDTH.CRAMPED)
+      resize()
+
+      for (const button of queryDeleteButtons()) {
+        expect(button).not.toBeInTheDocument()
+      }
+    })
+
+    it("deletes the caret's row", async () => {
+      mockRowWidth(ROW_WIDTH.ROOMY)
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertTable(user, editor)
+      // Move into a body row, so what's deleted isn't the header.
+      await user.keyboard('{Tab}{Tab}{Tab}')
+
+      await user.click(screen.getByTestId(TABLE.DELETE_ROW_BTN))
+
+      expect(editor.querySelectorAll('table tr')).toHaveLength(2)
+      expect(editor.querySelectorAll('table th')).toHaveLength(3)
+    })
+
+    it("deletes the caret's column", async () => {
+      mockRowWidth(ROW_WIDTH.ROOMY)
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertTable(user, editor)
+
+      await user.click(screen.getByTestId(TABLE.DELETE_COLUMN_BTN))
 
       expect(editor.querySelectorAll('table th')).toHaveLength(2)
       expect(editor.querySelectorAll('table td')).toHaveLength(4)

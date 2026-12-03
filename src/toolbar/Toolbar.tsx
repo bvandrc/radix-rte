@@ -1,6 +1,6 @@
 /** @fileoverview The rich text editor's formatting toolbar. */
 
-import { Fragment, useEffect, useRef } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { ChainedCommands } from '@tiptap/core'
 import { BulletList, OrderedList } from '@tiptap/extension-list'
 import { useEditorState } from '@tiptap/react'
@@ -16,10 +16,13 @@ import {
 } from 'lucide-react'
 import type { MultidimensionalReadonlyArray } from 'type-fest'
 
+import { useHasRoomFor } from '@/hooks/useHasRoomFor'
+import { cn } from '@/lib/cn'
 import { MARK, NODE } from '@/lib/constants'
 import type { RteFeature, RteFeaturesResolved } from '@/lib/features'
 import { ChecklistMenu } from './ChecklistMenu'
 import { TableMenu } from './TableMenu'
+import { TableShortcuts } from './TableShortcuts'
 import {
   ToolbarButton,
   type ToolbarButtonProps,
@@ -159,10 +162,20 @@ export const Toolbar = ({
   // rather than wherever a prior open happened to leave it (observed
   // drifting there, seemingly from the collapsible wrapper's own height
   // transition interacting with the browser's scroll handling).
-  const buttonsRowRef = useRef<HTMLDivElement>(null)
+  const [buttonsRow, setButtonsRow] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
-    if (isOpen) buttonsRowRef.current?.scrollTo({ left: 0 })
-  }, [isOpen])
+    if (isOpen) buttonsRow?.scrollTo({ left: 0 })
+  }, [isOpen, buttonsRow])
+
+  // Some buttons only earn a place when the row has the width for them
+  // without scrolling; past that, they're left to their menus.
+  const [alwaysShown, setAlwaysShown] = useState<HTMLDivElement | null>(null)
+  const [ifRoom, setIfRoom] = useState<HTMLDivElement | null>(null)
+  const hasRoom = useHasRoomFor({
+    row: buttonsRow,
+    content: alwaysShown,
+    extra: ifRoom,
+  })
 
   const menuProps = {
     editor,
@@ -195,16 +208,36 @@ export const Toolbar = ({
           sizes they're wider than a phone, and a second row would push the
           text itself off-screen. */}
       <div
-        ref={buttonsRowRef}
-        className="flex flex-1 gap-0.5 overflow-x-auto px-1.5 py-1">
-        {/* Separators fall between the groups left with a control in them,
-            so turning a whole group's features off leaves no stray divider. */}
-        {getShownGroups(features).map((group, i) => (
-          <Fragment key={group.join()}>
-            {i > 0 && <ToolbarSeparator />}
-            {group.map(renderButton)}
-          </Fragment>
-        ))}
+        ref={setButtonsRow}
+        data-testid="radix-rte-toolbar-row"
+        className="relative flex flex-1 overflow-x-auto px-1.5 py-1">
+        <div ref={setAlwaysShown} className="flex shrink-0 gap-0.5">
+          {/* Separators fall between the groups left with a control in them,
+              so turning a whole group's features off leaves no stray divider. */}
+          {getShownGroups(features).map((group, i) => (
+            <Fragment key={group.join()}>
+              {i > 0 && <ToolbarSeparator />}
+              {group.map(renderButton)}
+            </Fragment>
+          ))}
+        </div>
+        {/* Right after the table menu, since the table's group comes last. */}
+        {features.table && (
+          <div
+            ref={setIfRoom}
+            // `invisible` already keeps it from focus and screen readers;
+            // `aria-hidden` says so to anything that doesn't compute styles.
+            aria-hidden={!hasRoom || undefined}
+            className={cn(
+              // The gap is padding, so it's measured with the buttons.
+              'flex shrink-0 gap-0.5 pl-0.5 empty:hidden',
+              // Out of the flow, so it takes no room, yet keeps its width to
+              // measure.
+              !hasRoom && 'invisible absolute top-0 left-0'
+            )}>
+            <TableShortcuts editor={editor} />
+          </div>
+        )}
       </div>
       {pinned && (
         <div className="flex shrink-0 items-center border-l border-radix-rte-divider px-1.5 py-1">
