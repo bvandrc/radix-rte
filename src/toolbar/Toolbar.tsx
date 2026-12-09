@@ -18,6 +18,7 @@ import type { MultidimensionalReadonlyArray } from 'type-fest'
 
 import { MARK, NODE } from '@/lib/constants'
 import type { RteFeature, RteFeaturesResolved } from '@/lib/features'
+import { SELECTORS } from '@/test-support/selectors'
 import { ChecklistMenu } from './ChecklistMenu'
 import { TableMenu } from './TableMenu'
 import {
@@ -29,14 +30,14 @@ import {
 const ToolbarSeparator = () => (
   <div
     aria-hidden
-    data-testid="radix-rte-toolbar-separator"
+    data-testid={SELECTORS.TOOLBAR_SEPARATOR}
     className="mx-0.5 w-px shrink-0 self-stretch bg-radix-rte-divider md:mx-1.5"
   />
 )
 
 /** What the toolbar needs to render one plain button and track its state. */
 type ToolbarPlainButtonSpec = Pick<ToolbarButtonProps, 'label'> & {
-  testId: string
+  'data-testid': string
   Icon: LucideIcon
   /** The node or mark `isActive` checks for. */
   name: string
@@ -56,35 +57,35 @@ const isMenuButton = (
 const BUTTONS = {
   bold: {
     label: 'Bold',
-    testId: 'radix-rte-bold',
+    'data-testid': SELECTORS.BOLD_BTN,
     Icon: Bold,
     name: MARK.BOLD,
     toggle: (chain) => chain.toggleBold(),
   },
   italic: {
     label: 'Italic',
-    testId: 'radix-rte-italic',
+    'data-testid': SELECTORS.ITALIC_BTN,
     Icon: Italic,
     name: MARK.ITALIC,
     toggle: (chain) => chain.toggleItalic(),
   },
   strike: {
     label: 'Strikethrough',
-    testId: 'radix-rte-strikethrough',
+    'data-testid': SELECTORS.STRIKETHROUGH_BTN,
     Icon: Strikethrough,
     name: MARK.STRIKE,
     toggle: (chain) => chain.toggleStrike(),
   },
   bulletList: {
     label: 'Bullet list',
-    testId: 'radix-rte-bullet-list',
+    'data-testid': SELECTORS.BULLET_LIST_BTN,
     Icon: List,
     name: BulletList.name,
     toggle: (chain) => chain.toggleBulletList(),
   },
   orderedList: {
     label: 'Numbered list',
-    testId: 'radix-rte-numbered-list',
+    'data-testid': SELECTORS.NUMBERED_LIST_BTN,
     Icon: ListOrdered,
     name: OrderedList.name,
     toggle: (chain) => chain.toggleOrderedList(),
@@ -92,7 +93,7 @@ const BUTTONS = {
   checklist: { Renderer: ChecklistMenu },
   codeBlock: {
     label: 'Code block',
-    testId: 'radix-rte-code-block',
+    'data-testid': SELECTORS.CODE_BLOCK_BTN,
     Icon: SquareCode,
     name: NODE.CODE_BLOCK,
     toggle: (chain) => chain.toggleCodeBlock(),
@@ -176,12 +177,12 @@ export const Toolbar = ({
     if (isMenuButton(button)) {
       return <button.Renderer key={feature} {...menuProps} />
     }
-    const { label, testId, Icon, toggle } = button
+    const { label, 'data-testid': dataTestId, Icon, toggle } = button
     return (
       <ToolbarButton
         key={feature}
         label={label}
-        data-testid={testId}
+        data-testid={dataTestId}
         isActive={active[feature]}
         onClick={() => toggle(chain()).run()}>
         <Icon />
@@ -191,7 +192,7 @@ export const Toolbar = ({
 
   return (
     <div
-      data-testid="radix-rte-toolbar"
+      data-testid={SELECTORS.TOOLBAR}
       className="flex border-b border-radix-rte-divider">
       {/* The formatting controls scroll rather than wrap: at mobile button
           sizes they're wider than a phone, and a second row would push the

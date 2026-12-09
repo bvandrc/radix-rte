@@ -21,6 +21,7 @@ const {
   FULLSCREEN_BTN,
   FULLSCREEN_CLOSE_BTN,
   FULLSCREEN_DIALOG,
+  FULLSCREEN_EDITOR,
 } = SELECTORS
 
 const ITEM_TEXT = {
@@ -277,9 +278,7 @@ describe('RichTextEditor', () => {
     }
 
     const getCheckboxes = (editor: HTMLElement) =>
-      editor.querySelectorAll<HTMLInputElement>(
-        'ul[data-type="taskList"] input[type="checkbox"]'
-      )
+      editor.querySelectorAll<HTMLInputElement>(CHECKLIST.CHECKBOX)
 
     it('leaves a checked item in place while auto-delete is off', async () => {
       const user = userEvent.setup()
@@ -291,9 +290,7 @@ describe('RichTextEditor', () => {
       expect(editor.querySelector(CHECKLIST.CHECKED_ITEM)).toHaveTextContent(
         ITEM_TEXT.ONE
       )
-      expect(
-        editor.querySelectorAll('ul[data-type="taskList"] li')
-      ).toHaveLength(2)
+      expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(2)
     })
 
     it('removes an item as soon as it is checked once auto-delete is turned on', async () => {
@@ -305,9 +302,7 @@ describe('RichTextEditor', () => {
       await user.click(getCheckboxes(editor)[0])
 
       await waitFor(() =>
-        expect(
-          editor.querySelectorAll('ul[data-type="taskList"] li')
-        ).toHaveLength(1)
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
       )
       expect(editor.querySelector(CHECKLIST.UNCHECKED_ITEM)).toHaveTextContent(
         ITEM_TEXT.TWO
@@ -345,17 +340,13 @@ describe('RichTextEditor', () => {
       await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
       await user.click(getCheckboxes(editor)[0])
       await waitFor(() =>
-        expect(
-          editor.querySelectorAll('ul[data-type="taskList"] li')
-        ).toHaveLength(1)
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
       )
 
       await user.click(getCheckboxes(editor)[0])
 
       await waitFor(() =>
-        expect(
-          editor.querySelectorAll('ul[data-type="taskList"]')
-        ).toHaveLength(0)
+        expect(editor.querySelectorAll(CHECKLIST.LIST)).toHaveLength(0)
       )
     })
   })
@@ -368,12 +359,14 @@ describe('RichTextEditor', () => {
       await user.keyboard(TEXT.FIRST)
 
       await user.click(screen.getByTestId(FULLSCREEN_BTN))
-      const dialog = await screen.findByTestId(FULLSCREEN_DIALOG)
+      await screen.findByTestId(FULLSCREEN_DIALOG)
 
       // The same editor instance moved across, text and all. `textContent`
       // rather than `toHaveTextContent`, since the latter normalizes away
       // the trailing space the fixture is deliberately checking for.
-      expect(dialog.querySelector('.tiptap')?.textContent).toBe(TEXT.FIRST)
+      expect(document.querySelector(FULLSCREEN_EDITOR)?.textContent).toBe(
+        TEXT.FIRST
+      )
     })
 
     it('keeps the toolbar working inside the dialog', async () => {
@@ -392,9 +385,9 @@ describe('RichTextEditor', () => {
       await user.click(within(dialog).getByTestId(BOLD_BTN))
       await user.keyboard(TEXT.BOLD)
 
-      expect(dialog.querySelector('.tiptap strong')).toHaveTextContent(
-        TEXT.BOLD
-      )
+      expect(
+        document.querySelector(`${FULLSCREEN_EDITOR} strong`)
+      ).toHaveTextContent(TEXT.BOLD)
     })
 
     it('hands the edits back to the inline editor on close', async () => {

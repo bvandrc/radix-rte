@@ -10,11 +10,14 @@ import { useEditorState } from '@tiptap/react'
 import { ListTodo, Trash2 } from 'lucide-react'
 
 import { ChecklistWithAutoDelete } from '@/extensions/checklist-auto-delete'
+import { SELECTORS } from '@/test-support/selectors'
 import {
   ACTIVE_BUTTON_CLASSES,
   ToolbarButton,
   type ToolbarMenuProps,
 } from './ToolbarButton'
+
+const { CHECKLIST } = SELECTORS
 
 /**
  * The toolbar's checklist button, and the menu it opens inside a checklist.
@@ -55,7 +58,7 @@ export const ChecklistMenu = ({
     return (
       <ToolbarButton
         label="Checklist"
-        data-testid="radix-rte-checklist"
+        data-testid={CHECKLIST.TOGGLE_BTN}
         onClick={() => chain().toggleTaskList().run()}>
         <ListTodo />
       </ToolbarButton>
@@ -69,7 +72,7 @@ export const ChecklistMenu = ({
       <DropdownMenuTrigger asChild {...triggerProps}>
         <ToolbarButton
           label="Checklist options"
-          data-testid="radix-rte-checklist"
+          data-testid={CHECKLIST.TOGGLE_BTN}
           className={ACTIVE_BUTTON_CLASSES}>
           <ListTodo />
         </ToolbarButton>
@@ -77,7 +80,7 @@ export const ChecklistMenu = ({
       <DropdownMenuContent
         {...contentProps}
         align="start"
-        data-testid="radix-rte-checklist-menu"
+        data-testid={CHECKLIST.MENU}
         onInteractOutside={(e) => {
           const target = e.detail.originalEvent.target
           wasDismissedFromElsewhere.current = !(
@@ -93,7 +96,7 @@ export const ChecklistMenu = ({
         }}>
         <DropdownMenuCheckboxItem
           checked={autoDelete}
-          data-testid="radix-rte-checklist-auto-delete"
+          data-testid={CHECKLIST.AUTO_DELETE}
           onCheckedChange={(checked) =>
             chain()
               .updateAttributes(ChecklistWithAutoDelete.name, {
@@ -107,7 +110,7 @@ export const ChecklistMenu = ({
         <DropdownMenuItem
           label="Remove checklist"
           icon={Trash2}
-          data-testid="radix-rte-checklist-remove"
+          data-testid={CHECKLIST.REMOVE}
           variant="destructive"
           onSelect={() => chain().toggleTaskList().run()}
         />

@@ -18,6 +18,7 @@ import {
   RteFullscreenDialog,
   type RteFullscreenDialogProps,
 } from './RteFullscreenDialog'
+import { SELECTORS } from './test-support/selectors'
 import { ToolbarButton } from './toolbar/ToolbarButton'
 
 export type RteFullscreenAllowedProps = RteCommonProps & {
@@ -58,7 +59,7 @@ export const RteFullscreenAllowed = ({
           <ToolbarButton
             {...ENTER_FULLSCREEN_BTN_PROPS}
             label={ENTER_FULLSCREEN_BTN_PROPS['aria-label']}
-            data-testid="radix-rte-fullscreen"
+            data-testid={SELECTORS.FULLSCREEN_BTN}
             onClick={() => onFullscreenChange(true)}
           />
         )

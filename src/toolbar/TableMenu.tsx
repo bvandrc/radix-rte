@@ -42,11 +42,14 @@ import {
   PasteRightIcon,
 } from '@/icons'
 import { cn } from '@/lib/cn'
+import { SELECTORS } from '@/test-support/selectors'
 import {
   ACTIVE_BUTTON_CLASSES,
   ToolbarButton,
   type ToolbarMenuProps,
 } from './ToolbarButton'
+
+const { TABLE } = SELECTORS
 
 const PASTE_ITEMS = {
   row: {
@@ -150,7 +153,7 @@ export const TableMenu = ({
             so it shouldn't report itself as pressed. */}
         <ToolbarButton
           label={isInTable ? 'Table options' : 'Table'}
-          data-testid="radix-rte-table"
+          data-testid={TABLE.MENU_BTN}
           className={cn(isInTable && ACTIVE_BUTTON_CLASSES)}>
           <TriggerIcon />
         </ToolbarButton>
@@ -159,7 +162,7 @@ export const TableMenu = ({
         {...contentProps}
         ref={makeRoomForMenu}
         align="start"
-        data-testid="radix-rte-table-menu"
+        data-testid={TABLE.MENU}
         onInteractOutside={(e) => {
           const { originalEvent } = e.detail
           const { target } = originalEvent
@@ -192,39 +195,39 @@ export const TableMenu = ({
             <DropdownMenuItem
               label="Insert row above"
               icon={ArrowUpToLine}
-              data-testid="radix-rte-table-add-row-before"
+              data-testid={TABLE.ADD_ROW_BEFORE}
               onSelect={() => chain().addRowBefore().run()}
             />
             <DropdownMenuItem
               label="Insert row below"
               icon={ArrowDownToLine}
-              data-testid="radix-rte-table-add-row-after"
+              data-testid={TABLE.ADD_ROW_AFTER}
               onSelect={() => chain().addRowAfter().run()}
             />
             <DropdownMenuItem
               label="Insert column left"
               icon={ArrowLeftToLine}
-              data-testid="radix-rte-table-add-column-before"
+              data-testid={TABLE.ADD_COLUMN_BEFORE}
               onSelect={() => chain().addColumnBefore().run()}
             />
             <DropdownMenuItem
               label="Insert column right"
               icon={ArrowRightToLine}
-              data-testid="radix-rte-table-add-column-after"
+              data-testid={TABLE.ADD_COLUMN_AFTER}
               onSelect={() => chain().addColumnAfter().run()}
             />
             <DropdownMenuSeparator />
             <DropdownMenuItem
               label="Cut row"
               icon={CutRowsIcon}
-              data-testid="radix-rte-table-cut-row"
+              data-testid={TABLE.CUT_ROW}
               disabled={!canCut.row}
               onSelect={() => chain().cutTableAxis('row').run()}
             />
             <DropdownMenuItem
               label="Cut column"
               icon={CutColumnsIcon}
-              data-testid="radix-rte-table-cut-column"
+              data-testid={TABLE.CUT_COLUMN}
               disabled={!canCut.column}
               onSelect={() => chain().cutTableAxis('column').run()}
             />
@@ -232,7 +235,7 @@ export const TableMenu = ({
               <DropdownMenuItem
                 label={PASTE_ITEMS[pendingCut].before.label}
                 icon={PASTE_ITEMS[pendingCut].before.icon}
-                data-testid="radix-rte-table-paste-before"
+                data-testid={TABLE.PASTE_BEFORE}
                 onSelect={() => chain().pasteTableAxis('before').run()}
               />
             )}
@@ -240,7 +243,7 @@ export const TableMenu = ({
               <DropdownMenuItem
                 label={PASTE_ITEMS[pendingCut].after.label}
                 icon={PASTE_ITEMS[pendingCut].after.icon}
-                data-testid="radix-rte-table-paste-after"
+                data-testid={TABLE.PASTE_AFTER}
                 onSelect={() => chain().pasteTableAxis('after').run()}
               />
             )}
@@ -248,14 +251,14 @@ export const TableMenu = ({
             <DropdownMenuItem
               label="Merge cells"
               icon={TableCellsMerge}
-              data-testid="radix-rte-table-merge-cells"
+              data-testid={TABLE.MERGE_CELLS}
               disabled={!canMerge}
               onSelect={() => chain().mergeCells().run()}
             />
             <DropdownMenuItem
               label="Split cell"
               icon={TableCellsSplit}
-              data-testid="radix-rte-table-split-cell"
+              data-testid={TABLE.SPLIT_CELL}
               disabled={!canSplit}
               onSelect={() => chain().splitCell().run()}
             />
@@ -263,26 +266,26 @@ export const TableMenu = ({
             <DropdownMenuItem
               label="Toggle header row"
               icon={PanelTop}
-              data-testid="radix-rte-table-toggle-header-row"
+              data-testid={TABLE.TOGGLE_HEADER_ROW}
               onSelect={() => chain().toggleHeaderRow().run()}
             />
             <DropdownMenuSeparator />
             <DropdownMenuItem
               label="Delete row"
               icon={DeleteRowsIcon}
-              data-testid="radix-rte-table-delete-row"
+              data-testid={TABLE.DELETE_ROW}
               onSelect={() => chain().deleteRow().run()}
             />
             <DropdownMenuItem
               label="Delete column"
               icon={DeleteColumnsIcon}
-              data-testid="radix-rte-table-delete-column"
+              data-testid={TABLE.DELETE_COLUMN}
               onSelect={() => chain().deleteColumn().run()}
             />
             <DropdownMenuItem
               label="Delete table"
               icon={Trash2}
-              data-testid="radix-rte-table-delete"
+              data-testid={TABLE.DELETE}
               variant="destructive"
               onSelect={() => chain().deleteTable().run()}
             />
@@ -291,7 +294,7 @@ export const TableMenu = ({
           <DropdownMenuItem
             label="Insert table"
             icon={Grid2x2Plus}
-            data-testid="radix-rte-table-insert"
+            data-testid={TABLE.INSERT}
             onSelect={() =>
               chain()
                 .insertTable({ rows: 3, cols: 3, withHeaderRow: true })

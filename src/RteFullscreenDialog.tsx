@@ -11,6 +11,7 @@ import { Check } from 'lucide-react'
 import { cn } from './lib/cn'
 import type { RteFullscreenComponents } from './lib/components'
 import { EXIT_FULLSCREEN_BTN_PROPS } from './lib/fullscreen-button'
+import { SELECTORS } from './test-support/selectors'
 
 export type RteFullscreenDialogProps = {
   editor: Editor
@@ -23,9 +24,10 @@ export type RteFullscreenDialogProps = {
   components: RteFullscreenComponents
   /**
    * Shown next to the full-screen close button when set, so a long edit in
-   * there can be backed up without leaving it. Omit to not show one.
-   * Resolves to whether the save succeeded, so the button only reads
-   * "Saved" once it actually has.
+   * there can be backed up without leaving it.
+   *
+   * Omit to not show one. Resolves to whether the save succeeded, so the
+   * button only reads "Saved" once it actually has.
    */
   onSave?: () => Promise<boolean>
   children: React.ReactNode
@@ -62,7 +64,7 @@ export const RteFullscreenDialog = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         ref={setContentRef}
-        data-testid="radix-rte-fullscreen-dialog"
+        data-testid={SELECTORS.FULLSCREEN_DIALOG}
         // The title alone describes this; Radix warns unless the missing
         // description is opted out of explicitly.
         aria-describedby={undefined}
@@ -72,9 +74,10 @@ export const RteFullscreenDialog = ({
           // field the moment this closes, so a lingering exit would leave
           // an empty shell fading over the form.
           'data-[state=closed]:duration-0',
-          // Full screen on mobile, matching `useIsMobile`'s breakpoint, edge to
-          // edge without the dialog's own rounding or border.
-          'inset-0 h-full w-full max-w-none translate-x-0 translate-y-0',
+          // Full screen, edge to edge; the last group insets it from `md` up.
+          'inset-0 size-full max-w-none translate-x-0 translate-y-0',
+          // Without the dialog's own rounding or border below `md`, which is
+          // `useIsMobile`'s breakpoint.
           'max-md:rounded-none max-md:border-0',
           // A host dialog that rounds from `sm` up (shadcn's does) would
           // otherwise win between `sm` and `md`, so match its breakpoint too.
@@ -82,7 +85,7 @@ export const RteFullscreenDialog = ({
           // From there up, a true full-screen dialog reads as too much empty
           // space, so it's slightly inset from the window instead, rounded and
           // bordered however the host's dialogs are.
-          'md:inset-x-32 md:inset-y-8 md:h-auto md:w-auto'
+          'md:inset-x-32 md:inset-y-8 md:size-auto'
         )}
         // Matches the content's own zero-length close animation above.
         overlayClassName="data-[state=closed]:duration-0"
@@ -118,7 +121,7 @@ export const RteFullscreenDialog = ({
                 onClick={() => {
                   void onSave().then((didSave) => setJustSaved(didSave))
                 }}
-                data-testid="radix-rte-fullscreen-save">
+                data-testid={SELECTORS.FULLSCREEN_SAVE_BTN}>
                 {justSaved ? (
                   <>
                     Saved
@@ -135,7 +138,7 @@ export const RteFullscreenDialog = ({
                 variant="ghost"
                 size="icon"
                 {...EXIT_FULLSCREEN_BTN_PROPS}
-                data-testid="radix-rte-fullscreen-close"
+                data-testid={SELECTORS.FULLSCREEN_CLOSE_BTN}
               />
             </DialogClose>
           </div>

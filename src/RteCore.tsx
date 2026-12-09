@@ -20,13 +20,17 @@ import { Toolbar, type ToolbarProps } from './toolbar/Toolbar'
 /** The props every variant of the editor takes, whatever its `components`. */
 export type RteCommonProps = {
   /**
-   * Classes for the whole field, toolbar included. A `max-h-*` here caps the
-   * field, and the text scrolls inside whatever room the toolbar leaves.
+   * Classes for the whole field, toolbar included.
+   *
+   * A `max-h-*` here caps the field, and the text scrolls inside whatever room
+   * the toolbar leaves.
    */
   className?: string
   'data-testid'?: string
   /**
-   * Which formatting features are on. Each is `true` by default.
+   * Which formatting features are on.
+   *
+   * Each is `true` by default.
    *
    * A feature turned off loses both its toolbar control and the Tiptap
    * extensions behind it, so content that uses it, pasted or passed in as
@@ -113,9 +117,9 @@ export const RteCore = ({
       {hasToolbar && (
         <div
           className={cn(
-            // `shrink-0` so a capped field takes its room from the text, not
-            // the toolbar.
-            'shrink-0 overflow-hidden',
+            'overflow-hidden',
+            // So a capped field takes its room from the text, not the toolbar.
+            'shrink-0',
             // Only opening animates. Closing comes as focus leaves, and while
             // it animated, the scroll box around the editor scrolled every
             // frame to keep what's below in place, which closed any tooltip
