@@ -65,11 +65,20 @@ export const ALL_COMPONENTS = { ...BASE_COMPONENTS, ...FULLSCREEN_COMPONENTS }
  * element.
  *
  * `before` and `after` render beside it, for a case that needs something else
- * on the page; `rerenderEditor` renders it again with new props.
+ * on the page, and `wrapper` around it, for one that needs it inside something;
+ * `rerenderEditor` renders it again with new props.
  */
 export const renderEditor = (
   props: Partial<EditorProps> = {},
-  { before, after }: { before?: React.ReactNode; after?: React.ReactNode } = {}
+  {
+    before,
+    after,
+    wrapper,
+  }: {
+    before?: React.ReactNode
+    after?: React.ReactNode
+    wrapper?: React.JSXElementConstructor<{ children: React.ReactNode }>
+  } = {}
 ): {
   editor: HTMLElement
   onChange: Mock<EditorProps['onChange']>
@@ -88,7 +97,7 @@ export const renderEditor = (
       {after}
     </>
   )
-  const { rerender } = render(buildTree(props))
+  const { rerender } = render(buildTree(props), { wrapper })
   const editor = document.querySelector<HTMLElement>('[contenteditable="true"]')
   if (!editor) throw new Error('editor never rendered')
   return {
