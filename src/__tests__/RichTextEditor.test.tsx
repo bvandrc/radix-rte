@@ -8,6 +8,7 @@ import { RichTextEditor } from '../RichTextEditor'
 import { ALL_COMPONENTS, BASE_COMPONENTS, renderEditor } from './__helpers__'
 
 const {
+  TOOLBAR,
   BOLD_BTN,
   ITALIC_BTN,
   STRIKETHROUGH_BTN,
@@ -94,6 +95,17 @@ const FEATURE_CASES = [
   html: string
   selector: string
 }[]
+
+const ALL_FEATURES_OFF = {
+  bold: false,
+  italic: false,
+  strike: false,
+  bulletList: false,
+  orderedList: false,
+  checklist: false,
+  codeBlock: false,
+  table: false,
+} as const satisfies Record<RteFeature, false>
 
 const PASTED_TABLE_HTML = `<table>
   <thead>
@@ -554,6 +566,46 @@ describe('RichTextEditor', () => {
       })
 
       expect(screen.getAllByTestId(TOOLBAR_SEPARATOR)).toHaveLength(1)
+    })
+
+    it('leaves the toolbar out when every feature is off and full screen is too', async () => {
+      const user = userEvent.setup()
+      const onToolbarVisibleChange = vi.fn()
+      const { container } = render(
+        <RichTextEditor
+          allowFullscreen={false}
+          features={ALL_FEATURES_OFF}
+          onToolbarVisibleChange={onToolbarVisibleChange}
+          value={null}
+          onChange={vi.fn()}
+          components={BASE_COMPONENTS}
+        />
+      )
+      const editor = container.querySelector<HTMLElement>('.tiptap')
+      if (!editor) throw new Error('editor never rendered')
+
+      await user.click(editor)
+
+      expect(editor).toHaveFocus()
+      expect(screen.queryByTestId(TOOLBAR)).not.toBeInTheDocument()
+      expect(onToolbarVisibleChange).not.toHaveBeenCalledWith(true)
+    })
+
+    it('keeps the toolbar for the full-screen button when every feature is off, until full screen hides that', async () => {
+      const user = userEvent.setup()
+      const onToolbarVisibleChange = vi.fn()
+      const { editor } = renderEditor({
+        features: ALL_FEATURES_OFF,
+        onToolbarVisibleChange,
+      })
+      await user.click(editor)
+      expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(true)
+
+      await user.click(screen.getByTestId(FULLSCREEN_BTN))
+      await screen.findByTestId(FULLSCREEN_DIALOG)
+
+      expect(screen.queryByTestId(TOOLBAR)).not.toBeInTheDocument()
+      expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(false)
     })
 
     it('keeps the features it was created with when the prop changes, warning once per change', () => {

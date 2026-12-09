@@ -1,6 +1,6 @@
 {
   "name": "@bvandrc/radix-rich-text-editor",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "A Tiptap rich text editor for React, built on Radix and Tailwind. It has a formatting toolbar, checklists, tables, and an optional full-screen mode, all rendered with your own components and themed through your colors.",
   "keywords": [
     "react",
@@ -85,12 +85,16 @@
     "usehooks-ts": "^3"
   },
   "peerDependencies": {
+    "@tailwindcss/typography": "^0.5",
     "radix-ui": "^1",
     "react": "^18 || ^19",
     "react-dom": "^18 || ^19",
     "tailwindcss": "^4"
   },
   "peerDependenciesMeta": {
+    "@tailwindcss/typography": {
+      "description": "The editor's text is styled with its `prose` classes, loaded with `@plugin` in the app's own stylesheet."
+    },
     "radix-ui": {
       "description": "The parts the editor renders with are typed against Radix's own."
     },

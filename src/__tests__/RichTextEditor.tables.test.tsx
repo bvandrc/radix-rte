@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { findChildren, type TiptapEditorHTMLElement } from '@tiptap/core'
+import { page } from 'vitest/browser'
 
 import { mockDialogEscape } from '@/test-support/dialog-escape'
 import { SELECTORS } from '@/test-support/selectors'
@@ -176,6 +177,115 @@ describe('Tables', () => {
       // at an editor the next case has already unmounted.
       await user.keyboard('{Escape}')
       await waitFor(() => expect(editor).toHaveFocus())
+    })
+  })
+
+  describe('Opening the menu', () => {
+    const SCROLL_BOX = 'scroll-box'
+    // The editor partway down a box on a short screen, so the in-table menu
+    // fits neither above nor below its trigger and the box scrolls to make room.
+    const ScrollBox = ({ children }: { children: React.ReactNode }) => (
+      <div data-testid={SCROLL_BOX} style={{ height: 400, overflowY: 'auto' }}>
+        <div style={{ height: 100 }} />
+        {children}
+        <div style={{ height: 600 }} />
+      </div>
+    )
+
+    it("doesn't run the item that scrolls under a press on the trigger", async () => {
+      // Restored after the case, since the file's cases share the page.
+      const { innerWidth, innerHeight } = window
+      await page.viewport(innerWidth, 400)
+      onTestFinished(() => page.viewport(innerWidth, innerHeight))
+      const user = userEvent.setup()
+      const { editor, onChange } = renderEditor(
+        { value: '<table><tr><td>A</td><td>B</td></tr></table>' },
+        { wrapper: ScrollBox }
+      )
+      await user.click(editor)
+      await user.click(within(editor).getByText('A'))
+      // Putting the caret in the cell scrolled the editor up; back down, so the
+      // toolbar sits midway down the screen again.
+      screen.getByTestId(SCROLL_BOX).scrollTop = 0
+      onChange.mockClear()
+      const trigger = screen.getByTestId(TABLE.MENU_BTN)
+      const { x, y, width, height } = trigger.getBoundingClientRect()
+      const coords = { clientX: x + width / 2, clientY: y + height / 2 }
+
+      await user.pointer({ keys: '[MouseLeft>]', target: trigger, coords })
+      // Held as long as a person's click, which gives a menu opened on the
+      // press time to follow its trigger up.
+      await new Promise((resolve) => setTimeout(resolve, 120))
+      expect(
+        screen.getByTestId(SCROLL_BOX).scrollTop,
+        'nothing moves under a held press'
+      ).toBe(0)
+      // Released where it was pressed, on whatever is there now, as a real
+      // pointer would be.
+      const releaseTarget = document.elementFromPoint(
+        coords.clientX,
+        coords.clientY
+      )
+      if (!releaseTarget) throw new Error('nothing under the pointer')
+      await user.pointer({
+        keys: '[/MouseLeft]',
+        target: releaseTarget,
+        coords,
+      })
+
+      expect(await screen.findByTestId(TABLE.MENU)).toBeInTheDocument()
+      expect(onChange).not.toHaveBeenCalled()
+      expect(screen.queryByTestId(TABLE.CUT_CELL)).not.toBeInTheDocument()
+
+      // Close it and wait for its deferred focus hand-back, so it doesn't fire
+      // at an editor the next case has already unmounted.
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(editor).toHaveFocus())
+    })
+
+    it('closes on a second click of its trigger, without flashing open again', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await user.click(editor)
+      await openTableMenu(user)
+      const menuSelector = `[data-testid="${TABLE.MENU}"]`
+      const onMenuMount = vi.fn()
+      const observer = new MutationObserver((records) => {
+        for (const { addedNodes } of records) {
+          for (const node of addedNodes) {
+            if (
+              node instanceof Element &&
+              (node.matches(menuSelector) || node.querySelector(menuSelector))
+            ) {
+              onMenuMount()
+            }
+          }
+        }
+      })
+      observer.observe(document.body, { childList: true })
+      onTestFinished(() => observer.disconnect())
+
+      await user.click(screen.getByTestId(TABLE.MENU_BTN))
+
+      await waitFor(() => expect(editor).toHaveFocus())
+      expect(screen.queryByTestId(TABLE.MENU)).not.toBeInTheDocument()
+      expect(onMenuMount).not.toHaveBeenCalled()
+    })
+
+    it('closes on a right-click of its trigger', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await user.click(editor)
+      await openTableMenu(user)
+
+      await user.pointer({
+        keys: '[MouseRight]',
+        target: screen.getByTestId(TABLE.MENU_BTN),
+      })
+
+      await waitFor(() =>
+        expect(screen.queryByTestId(TABLE.MENU)).not.toBeInTheDocument()
+      )
     })
   })
 
