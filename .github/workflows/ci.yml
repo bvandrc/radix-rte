@@ -53,15 +53,29 @@ jobs:
         run: pnpm run check
 
   unit:
-    name: Unit Tests
+    name: Unit Tests (React ${{ matrix.react }})
     runs-on: ubuntu-latest
     needs: lint
+    strategy:
+      # Each version reports on its own, so a failure says which it's on.
+      fail-fast: false
+      matrix:
+        # 19 is what's locked; 18 is the oldest the peer range takes.
+        react: [19, 18]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # React 18 skips the node_modules cache, which would otherwise save the
+      # tree with 18 swapped in for every other job to restore.
       - name: Setup
         uses: ./.github/actions/setup
+        with:
+          cache-node-modules: ${{ matrix.react == 19 }}
+
+      - name: Install React ${{ matrix.react }}
+        if: matrix.react != 19
+        run: pnpm add -D react@^${{ matrix.react }} react-dom@^${{ matrix.react }}
 
       # The tests run in real Chromium (Vitest's browser mode), which
       # Playwright installs here along with the system libraries it needs.
