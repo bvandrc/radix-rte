@@ -2,6 +2,7 @@
  * @fileoverview The parts and render helper the editor's tests share.
  */
 
+import { forwardRef } from 'react'
 import { render } from '@testing-library/react'
 import { Dialog, DropdownMenu } from 'radix-ui'
 import type { DistributedOmit } from 'type-fest'
@@ -19,16 +20,23 @@ type EditorProps = DistributedOmit<RteFullscreenAllowedProps, 'components'>
 
 // Radix's own parts, unstyled, the way a host with no design system of its
 // own could pass them. The menus and the dialog are portalled, as a host's
-// usually are.
+// usually are. Each part the editor hands a ref to forwards it, as React 18
+// needs.
 export const BASE_COMPONENTS = {
-  Field: (props) => <div {...props} />, // Radix has no field; a bare `div`.
+  // Radix has no field; a bare `div`.
+  Field: forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
+    (props, ref) => <div ref={ref} {...props} />
+  ),
   DropdownMenu: DropdownMenu.Root,
   DropdownMenuTrigger: DropdownMenu.Trigger,
-  DropdownMenuContent: (props) => (
+  DropdownMenuContent: forwardRef<
+    HTMLDivElement,
+    React.ComponentPropsWithoutRef<typeof DropdownMenu.Content>
+  >((props, ref) => (
     <DropdownMenu.Portal>
-      <DropdownMenu.Content {...props} />
+      <DropdownMenu.Content ref={ref} {...props} />
     </DropdownMenu.Portal>
-  ),
+  )),
   // Radix's item takes neither a `label` nor an `icon`, so they become its
   // children here.
   DropdownMenuItem: ({ label, icon: IconComponent, variant: _, ...props }) => (
@@ -43,18 +51,29 @@ export const BASE_COMPONENTS = {
 
 export const FULLSCREEN_COMPONENTS = {
   Dialog: Dialog.Root,
-  DialogContent: ({ overlayClassName, ...props }) => (
+  DialogContent: forwardRef<
+    HTMLDivElement,
+    React.ComponentPropsWithoutRef<typeof Dialog.Content> & {
+      overlayClassName?: string
+    }
+  >(({ overlayClassName, ...props }, ref) => (
     <Dialog.Portal>
       <Dialog.Overlay className={overlayClassName} />
-      <Dialog.Content {...props} />
+      <Dialog.Content ref={ref} {...props} />
     </Dialog.Portal>
-  ),
+  )),
   DialogTitle: Dialog.Title,
   DialogClose: Dialog.Close,
   // Radix has no button; a bare one, leaving out the styling props.
-  Button: ({ variant: _variant, size: _size, ...props }) => (
-    <button {...props} />
-  ),
+  Button: forwardRef<
+    HTMLButtonElement,
+    React.ComponentPropsWithoutRef<'button'> & {
+      variant?: 'outline' | 'ghost'
+      size?: 'sm' | 'icon'
+    }
+  >(({ variant: _variant, size: _size, ...props }, ref) => (
+    <button ref={ref} {...props} />
+  )),
 } satisfies RteFullscreenComponents
 
 /** Every part, for an editor with full screen allowed. */

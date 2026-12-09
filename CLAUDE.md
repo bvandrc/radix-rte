@@ -44,6 +44,7 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - Declared once in `tsconfig.json`. Vitest reads it through `resolve.tsconfigPaths`, and tsdown rewrites it to relative paths in `dist/`, so consumers never see it.
 - **Unit tests run in real Chromium**: Vitest's browser mode, through Playwright, not happy-dom or jsdom. An editor is selections and typing, which those only approximate: ProseMirror 1.43 broke the table and full-screen tests under happy-dom while Chromium passed them.
   - Install the browser once with `pnpm exec playwright install chromium`. CI installs it in each job that runs the tests, the release job included, since `prepublishOnly` runs them.
+  - CI runs them on React 18 too, the oldest the peer range takes. So the test helpers' parts forward their refs, as a React 18 host's must.
   - Each test file gets a page of its own, but its cases share it. `vitest.setup.ts` clears the DOM, `localStorage`, and fake timers after every case, and `vitest.config.ts` restores spies and stubbed globals before each.
   - A module's own state is the test's to undo.
   - A spy made once for a whole `describe` is restored before its first case, so make it in each case or a `beforeEach`.

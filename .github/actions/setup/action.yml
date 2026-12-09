@@ -5,6 +5,10 @@ inputs:
   registry-url:
     description: The npm registry to write an `.npmrc` for, when the job publishes.
     required: false
+  cache-node-modules:
+    description: Whether to restore and save the installed tree. Turn it off for a job that changes the tree after installing, so the cache never holds its copy.
+    required: false
+    default: 'true'
 
 runs:
   using: composite
@@ -29,6 +33,7 @@ runs:
     # lockfile.
     - name: Cache node_modules
       id: node-modules-cache
+      if: inputs.cache-node-modules == 'true'
       uses: actions/cache@v6
       with:
         path: node_modules
