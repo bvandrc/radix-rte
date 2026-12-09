@@ -36,7 +36,7 @@ const ToolbarSeparator = () => (
 
 /** What the toolbar needs to render one plain button and track its state. */
 type ToolbarPlainButtonSpec = Pick<ToolbarButtonProps, 'label'> & {
-  'data-testid': string
+  testId: string
   Icon: LucideIcon
   /** The node or mark `isActive` checks for. */
   name: string
@@ -56,35 +56,35 @@ const isMenuButton = (
 const BUTTONS = {
   bold: {
     label: 'Bold',
-    'data-testid': 'radix-rte-bold',
+    testId: 'radix-rte-bold',
     Icon: Bold,
     name: MARK.BOLD,
     toggle: (chain) => chain.toggleBold(),
   },
   italic: {
     label: 'Italic',
-    'data-testid': 'radix-rte-italic',
+    testId: 'radix-rte-italic',
     Icon: Italic,
     name: MARK.ITALIC,
     toggle: (chain) => chain.toggleItalic(),
   },
   strike: {
     label: 'Strikethrough',
-    'data-testid': 'radix-rte-strikethrough',
+    testId: 'radix-rte-strikethrough',
     Icon: Strikethrough,
     name: MARK.STRIKE,
     toggle: (chain) => chain.toggleStrike(),
   },
   bulletList: {
     label: 'Bullet list',
-    'data-testid': 'radix-rte-bullet-list',
+    testId: 'radix-rte-bullet-list',
     Icon: List,
     name: BulletList.name,
     toggle: (chain) => chain.toggleBulletList(),
   },
   orderedList: {
     label: 'Numbered list',
-    'data-testid': 'radix-rte-numbered-list',
+    testId: 'radix-rte-numbered-list',
     Icon: ListOrdered,
     name: OrderedList.name,
     toggle: (chain) => chain.toggleOrderedList(),
@@ -92,7 +92,7 @@ const BUTTONS = {
   checklist: { Renderer: ChecklistMenu },
   codeBlock: {
     label: 'Code block',
-    'data-testid': 'radix-rte-code-block',
+    testId: 'radix-rte-code-block',
     Icon: SquareCode,
     name: NODE.CODE_BLOCK,
     toggle: (chain) => chain.toggleCodeBlock(),
@@ -176,7 +176,7 @@ export const Toolbar = ({
     if (isMenuButton(button)) {
       return <button.Renderer key={feature} {...menuProps} />
     }
-    const { label, 'data-testid': testId, Icon, toggle } = button
+    const { label, testId, Icon, toggle } = button
     return (
       <ToolbarButton
         key={feature}
