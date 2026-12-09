@@ -32,8 +32,8 @@ export type RteCommonProps = {
    * extensions behind it, so content that uses it, pasted or passed in as
    * `value`, is dropped.
    *
-   * With every one off, the toolbar is left out wherever it would be empty,
-   * like everywhere when `allowFullscreen` is `false`, and
+   * With every one off, the toolbar is left out wherever it would be empty:
+   * everywhere without full screen, and inside the full-screen dialog.
    * `onToolbarVisibleChange` reports it hidden there.
    *
    * Read once, when the editor is created.
