@@ -10,10 +10,17 @@ Requires React 19, Tailwind CSS v4, and `radix-ui`. ESM only, with types include
 
 ## Setup
 
-Import the editor's stylesheet into your app's Tailwind stylesheet, after Tailwind itself:
+The editor's text is styled with Tailwind's `prose` classes, so install [`@tailwindcss/typography`](https://github.com/tailwindlabs/tailwindcss-typography) too, or its headings, lists, and code blocks lose their styling:
+
+```bash
+npm install -D @tailwindcss/typography
+```
+
+Then load the plugin and import the editor's stylesheet into your app's Tailwind stylesheet, after Tailwind itself:
 
 ```css
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 @import "@bvandrc/radix-rich-text-editor/styles.css";
 ```
 
