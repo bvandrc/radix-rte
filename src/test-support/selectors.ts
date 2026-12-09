@@ -11,6 +11,7 @@ const RTE_CHECKLIST = `${RTE}-checklist`
 const FULLSCREEN_DIALOG = `${RTE}-fullscreen-dialog`
 
 export const SELECTORS = {
+  TOOLBAR: `${RTE}-toolbar`,
   BOLD_BTN: `${RTE}-bold`,
   ITALIC_BTN: `${RTE}-italic`,
   STRIKETHROUGH_BTN: `${RTE}-strikethrough`,
