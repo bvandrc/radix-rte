@@ -3,6 +3,8 @@
  * under test that has to cope with it without rendering the dialog itself.
  */
 
+import { onTestFinished } from 'vitest'
+
 /**
  * Takes Escape the way a host app's dialog can: on the document, ahead of
  * whatever has focus, blurring it and marking the key handled.

@@ -6,7 +6,7 @@ A [Tiptap](https://tiptap.dev) rich text editor for React, built on [Radix](http
 npm install @bvandrc/radix-rich-text-editor radix-ui @tailwindcss/typography
 ```
 
-Requires React 19, Tailwind CSS v4 with `@tailwindcss/typography`, and `radix-ui`. ESM only, with types included. Each export's JSDoc, shipped in the `dist/*.d.mts` types, covers its props and edge cases; this README is an index.
+Requires React 18 or 19, Tailwind CSS v4 with `@tailwindcss/typography`, and `radix-ui`. ESM only, with types included. Each export's JSDoc, shipped in the `dist/*.d.mts` types, covers its props and edge cases; this README is an index.
 
 ## Setup
 
@@ -63,6 +63,8 @@ The dialog parts and `Button` aren't needed when `allowFullscreen` is `false`. T
 | `RichTextEditor` | The editor, with full screen unless `allowFullscreen` is `false`. |
 | `RteNoFullscreen` | The editor without full screen, on its own, so none of the full-screen code reaches your bundle. |
 
+`ENTER_FULLSCREEN_BTN_PROPS` and `EXIT_FULLSCREEN_BTN_PROPS` are what the editor's own full-screen buttons spread onto themselves, for a button of yours that controls full screen through `isFullscreen` and `onFullscreenChange`.
+
 ### Features
 
 Every formatting feature is on by default. Turn one off with `features`, like `features={{ table: false }}`, and its toolbar control and the Tiptap extensions behind it both go, so content that uses it is dropped when pasted or passed in. Features are read once, when the editor is created.
@@ -89,7 +91,7 @@ The editor's colors are its own Tailwind theme colors. Each is named for the sha
 | --- | --- |
 | `@bvandrc/radix-rich-text-editor/utils` | React-free helpers for the HTML the editor reads and writes, safe on a server: `isEditorHtml`, `isHtmlMarkup`, and `toEditorContent`, which turns a plain-text value from before you had rich text into HTML the editor reads. |
 | `@bvandrc/radix-rich-text-editor/icons` | The badged icons the table menu uses, like `CutRowsIcon`, and `buildBadgedIcon` for drawing more of them, with its `BadgedIconOptions` type and `LUCIDE_VIEWBOX_SIZE`, the units its sizes are in. |
-| `@bvandrc/radix-rich-text-editor/test-support` | `SELECTORS`, the editor's `data-testid`s, for your own tests to reach its toolbar and menus. |
+| `@bvandrc/radix-rich-text-editor/test-support` | `SELECTORS`, the editor's `data-testid`s and the other selectors its tests use, for your own tests to reach its toolbar, menus, and checklists. |
 
 ## License
 

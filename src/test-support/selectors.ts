@@ -29,6 +29,9 @@ export const SELECTORS = {
     MENU: `${RTE_CHECKLIST}-menu`,
     AUTO_DELETE: `${RTE_CHECKLIST}-auto-delete`,
     REMOVE: `${RTE_CHECKLIST}-remove`,
+    LIST: 'ul[data-type="taskList"]',
+    ITEM: 'ul[data-type="taskList"] li',
+    CHECKBOX: 'ul[data-type="taskList"] input[type="checkbox"]',
     // In the live editor DOM, task items carry `data-checked` but only get
     // `data-type="taskItem"` in serialized HTML — select via the list parent.
     // The item's content `div`, not the `li`: the `li` also holds the checkbox's

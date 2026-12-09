@@ -10,6 +10,7 @@ import { escape as escapeHtml } from 'es-toolkit'
 /**
  * Whether a plain-text value is HTML source — markup copied as text, from a
  * code block or an email say — rather than prose that happens to contain "<".
+ *
  * A yes only picks markup over text; the schema decides what survives the parse.
  */
 export const isHtmlMarkup = (value: string) => {

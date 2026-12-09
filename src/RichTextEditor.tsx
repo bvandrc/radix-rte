@@ -15,7 +15,9 @@ export type RichTextEditorProps = MergeExclusive<
   {
     /**
      * Whether to allow full screen: the toolbar's button for it, and the
-     * dialog it opens. The editor itself is the same either way.
+     * dialog it opens.
+     *
+     * The editor itself is the same either way.
      * @default true
      */
     allowFullscreen?: true
