@@ -9,8 +9,8 @@ import { Table, TableKit } from '@tiptap/extension-table'
 import { Placeholder } from '@tiptap/extensions'
 import { type Editor, useEditor as useTiptapEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { mapValues, pick } from 'es-toolkit'
-import type { SetRequired } from 'type-fest'
+import { mapValues, omitBy, pick } from 'es-toolkit'
+import type { SetRequiredNonNullable } from 'type-fest'
 
 import {
   AutoDeleteCheckedItems,
@@ -35,10 +35,10 @@ const isEditorEmpty = (editor: Editor) =>
 export type EditorFieldProps = {
   value: string | null
   onChange: (value: string | null) => void
-  placeholder?: string
+  placeholder?: string | undefined
   /** Names the field, both to assistive tech and in the full-screen editor's header. */
-  label?: string
-  contentClassName?: string
+  label?: string | undefined
+  contentClassName?: string | undefined
 }
 
 /**
@@ -55,7 +55,7 @@ export const useEditor = ({
   label,
   contentClassName,
   features,
-}: SetRequired<EditorFieldProps, 'label'> & {
+}: SetRequiredNonNullable<EditorFieldProps, 'label'> & {
   /** Which features are on. Read once, when the editor is created. */
   features: RteFeaturesResolved
 }) => {
@@ -69,9 +69,11 @@ export const useEditor = ({
         heading: false,
         blockquote: false,
         horizontalRule: false,
-        // A feature that's on keeps StarterKit's own default for its extension.
-        ...mapValues(pick(features, STARTER_KIT_FEATURES), (isOn) =>
-          isOn ? undefined : false
+        // Only what's off is named: a feature that's on keeps StarterKit's own
+        // default for its extension.
+        ...mapValues(
+          omitBy(pick(features, STARTER_KIT_FEATURES), (isOn) => isOn),
+          () => false as const
         ),
       }),
       ...(features.checklist
@@ -85,7 +87,10 @@ export const useEditor = ({
       ...(features.table
         ? [TableKit.configure({ table: { resizable: true } }), TableCutPaste]
         : []),
-      Placeholder.configure({ placeholder }),
+      // Left out when unset, so Placeholder keeps its own default.
+      Placeholder.configure({
+        ...(placeholder !== undefined && { placeholder }),
+      }),
     ],
     content: toEditorContent(value),
     onUpdate: ({ editor: e }) => {

@@ -15,7 +15,7 @@ export const ACTIVE_BUTTON_CLASSES =
 
 export type ToolbarButtonProps = React.ComponentPropsWithoutRef<'button'> & {
   /** Omit for buttons that toggle nothing, so `aria-pressed` stays off them. */
-  isActive?: boolean
+  isActive?: boolean | undefined
   label: string
 }
 

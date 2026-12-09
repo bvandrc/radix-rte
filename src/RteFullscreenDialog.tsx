@@ -28,7 +28,7 @@ export type RteFullscreenDialogProps = {
    * Omit to not show one. Resolves to whether the save succeeded, so the
    * button only reads "Saved" once it actually has.
    */
-  onSave?: () => Promise<boolean>
+  onSave?: (() => Promise<boolean>) | undefined
   children: React.ReactNode
 }
 

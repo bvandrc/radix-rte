@@ -11,9 +11,9 @@ export const LUCIDE_VIEWBOX_SIZE = 24
 
 export type BadgedIconOptions = {
   /** The badge's box, in the base icon's viewBox units -- 0.6 of it by default. */
-  badgeSize?: number
+  badgeSize?: number | undefined
   /** Passed to the badge, which draws with `absoluteStrokeWidth` unless told otherwise. */
-  badgeProps?: Omit<LucideProps, 'ref'>
+  badgeProps?: Omit<LucideProps, 'ref'> | undefined
   displayName: string
 }
 

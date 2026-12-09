@@ -25,8 +25,8 @@ export type RteCommonProps = {
    * A `max-h-*` here caps the field, and the text scrolls inside whatever room
    * the toolbar leaves.
    */
-  className?: string
-  'data-testid'?: string
+  className?: string | undefined
+  'data-testid'?: string | undefined
   /**
    * Which formatting features are on. Each is `true` by default.
    *
@@ -40,7 +40,7 @@ export type RteCommonProps = {
    *
    * Read once, when the editor is created.
    */
-  features?: RteFeaturesArg
+  features?: RteFeaturesArg | undefined
 } & EditorFieldProps &
   ToolbarVisibilityProps
 
@@ -55,7 +55,7 @@ export type RteCoreProps = RteCommonProps & {
    * Set, it keeps the toolbar showing and stretches the text to fill it. Omit
    * while not full screen.
    */
-  fullscreenRef?: React.RefObject<HTMLDivElement | null>
+  fullscreenRef?: React.RefObject<HTMLDivElement | null> | undefined
   /**
    * Renders what's inside the frame, given `toolbarAndInput` to place.
    *

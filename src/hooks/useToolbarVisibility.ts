@@ -12,7 +12,7 @@ const MENU_CONTENT_ATTR = 'data-radix-menu-content'
 
 export type ToolbarVisibilityProps = {
   /** Reports whether the toolbar is showing: once on mount, and again each time that changes. */
-  onToolbarVisibleChange?: (isVisible: boolean) => void
+  onToolbarVisibleChange?: ((isVisible: boolean) => void) | undefined
 }
 
 /**
