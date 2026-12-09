@@ -56,8 +56,6 @@ The editor doesn't draw its frame, toolbar menus, or full-screen dialog itself. 
 
 The dialog parts and `Button` aren't needed when `allowFullscreen` is `false`. The `RteBaseComponents` and `RteFullscreenComponents` types describe each part, and `satisfies` checks yours against them.
 
-On React 18, every part the editor passes a `ref` to has to forward it with `forwardRef`, as Radix's own parts and shadcn's React 18 components do: `Field`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DialogContent`, and `Button`. React 18 drops a ref a part doesn't forward, and the toolbar and its menus stop working without it.
-
 ### Editors
 
 | Export | What it does |
