@@ -176,12 +176,12 @@ export const Toolbar = ({
     if (isMenuButton(button)) {
       return <button.Renderer key={feature} {...menuProps} />
     }
-    const { label, 'data-testid': dataTestId, Icon, toggle } = button
+    const { label, 'data-testid': testId, Icon, toggle } = button
     return (
       <ToolbarButton
         key={feature}
         label={label}
-        data-testid={dataTestId}
+        data-testid={testId}
         isActive={active[feature]}
         onClick={() => toggle(chain()).run()}>
         <Icon />
