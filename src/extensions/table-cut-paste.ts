@@ -20,8 +20,6 @@ import {
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { inRange, range } from 'es-toolkit'
 
-import { SELECTORS } from '@/test-support/selectors'
-
 const PLUGIN_NAME = 'tableCutPaste'
 
 export type TableAxis = 'row' | 'column'
@@ -220,7 +218,7 @@ const tableCutPlugin = new Plugin<PendingTableCut | null>({
           Decoration.node(
             tableStart + pos,
             tableStart + pos + (table.nodeAt(pos)?.nodeSize ?? 0),
-            { class: 'cutCell', 'data-testid': SELECTORS.TABLE.CUT_CELL }
+            { class: 'cutCell', 'data-testid': 'radix-rte-table-cut-cell' }
           )
         )
       )

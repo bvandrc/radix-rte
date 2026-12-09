@@ -18,7 +18,6 @@ import type { MultidimensionalReadonlyArray } from 'type-fest'
 
 import { MARK, NODE } from '@/lib/constants'
 import type { RteFeature, RteFeaturesResolved } from '@/lib/features'
-import { SELECTORS } from '@/test-support/selectors'
 import { ChecklistMenu } from './ChecklistMenu'
 import { TableMenu } from './TableMenu'
 import {
@@ -30,7 +29,7 @@ import {
 const ToolbarSeparator = () => (
   <div
     aria-hidden
-    data-testid={SELECTORS.TOOLBAR_SEPARATOR}
+    data-testid="radix-rte-toolbar-separator"
     className="mx-0.5 w-px shrink-0 self-stretch bg-radix-rte-divider md:mx-1.5"
   />
 )
@@ -57,35 +56,35 @@ const isMenuButton = (
 const BUTTONS = {
   bold: {
     label: 'Bold',
-    'data-testid': SELECTORS.BOLD_BTN,
+    'data-testid': 'radix-rte-bold',
     Icon: Bold,
     name: MARK.BOLD,
     toggle: (chain) => chain.toggleBold(),
   },
   italic: {
     label: 'Italic',
-    'data-testid': SELECTORS.ITALIC_BTN,
+    'data-testid': 'radix-rte-italic',
     Icon: Italic,
     name: MARK.ITALIC,
     toggle: (chain) => chain.toggleItalic(),
   },
   strike: {
     label: 'Strikethrough',
-    'data-testid': SELECTORS.STRIKETHROUGH_BTN,
+    'data-testid': 'radix-rte-strikethrough',
     Icon: Strikethrough,
     name: MARK.STRIKE,
     toggle: (chain) => chain.toggleStrike(),
   },
   bulletList: {
     label: 'Bullet list',
-    'data-testid': SELECTORS.BULLET_LIST_BTN,
+    'data-testid': 'radix-rte-bullet-list',
     Icon: List,
     name: BulletList.name,
     toggle: (chain) => chain.toggleBulletList(),
   },
   orderedList: {
     label: 'Numbered list',
-    'data-testid': SELECTORS.NUMBERED_LIST_BTN,
+    'data-testid': 'radix-rte-numbered-list',
     Icon: ListOrdered,
     name: OrderedList.name,
     toggle: (chain) => chain.toggleOrderedList(),
@@ -93,7 +92,7 @@ const BUTTONS = {
   checklist: { Renderer: ChecklistMenu },
   codeBlock: {
     label: 'Code block',
-    'data-testid': SELECTORS.CODE_BLOCK_BTN,
+    'data-testid': 'radix-rte-code-block',
     Icon: SquareCode,
     name: NODE.CODE_BLOCK,
     toggle: (chain) => chain.toggleCodeBlock(),
@@ -192,7 +191,7 @@ export const Toolbar = ({
 
   return (
     <div
-      data-testid={SELECTORS.TOOLBAR}
+      data-testid="radix-rte-toolbar"
       className="flex border-b border-radix-rte-divider">
       {/* The formatting controls scroll rather than wrap: at mobile button
           sizes they're wider than a phone, and a second row would push the

@@ -11,7 +11,6 @@ import { Check } from 'lucide-react'
 import { cn } from './lib/cn'
 import type { RteFullscreenComponents } from './lib/components'
 import { EXIT_FULLSCREEN_BTN_PROPS } from './lib/fullscreen-button'
-import { SELECTORS } from './test-support/selectors'
 
 export type RteFullscreenDialogProps = {
   editor: Editor
@@ -64,7 +63,7 @@ export const RteFullscreenDialog = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         ref={setContentRef}
-        data-testid={SELECTORS.FULLSCREEN_DIALOG}
+        data-testid="radix-rte-fullscreen-dialog"
         // The title alone describes this; Radix warns unless the missing
         // description is opted out of explicitly.
         aria-describedby={undefined}
@@ -121,7 +120,7 @@ export const RteFullscreenDialog = ({
                 onClick={() => {
                   void onSave().then((didSave) => setJustSaved(didSave))
                 }}
-                data-testid={SELECTORS.FULLSCREEN_SAVE_BTN}>
+                data-testid="radix-rte-fullscreen-save">
                 {justSaved ? (
                   <>
                     Saved
@@ -138,7 +137,7 @@ export const RteFullscreenDialog = ({
                 variant="ghost"
                 size="icon"
                 {...EXIT_FULLSCREEN_BTN_PROPS}
-                data-testid={SELECTORS.FULLSCREEN_CLOSE_BTN}
+                data-testid="radix-rte-fullscreen-close"
               />
             </DialogClose>
           </div>
