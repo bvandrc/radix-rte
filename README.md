@@ -3,20 +3,14 @@
 A [Tiptap](https://tiptap.dev) rich text editor for React, built on [Radix](https://www.radix-ui.com) and Tailwind. It has a formatting toolbar, checklists, tables, and an optional full-screen mode. It draws its frame, menus, and dialog with your own components and takes its colors from your theme, so it looks like the rest of your app. If you use shadcn/ui, it fits as is.
 
 ```bash
-npm install @bvandrc/radix-rich-text-editor radix-ui
+npm install @bvandrc/radix-rich-text-editor radix-ui @tailwindcss/typography
 ```
 
-Requires React 19, Tailwind CSS v4, and `radix-ui`. ESM only, with types included. Each export's JSDoc, shipped in the `dist/*.d.mts` types, covers its props and edge cases; this README is an index.
+Requires React 19, Tailwind CSS v4 with `@tailwindcss/typography`, and `radix-ui`. ESM only, with types included. Each export's JSDoc, shipped in the `dist/*.d.mts` types, covers its props and edge cases; this README is an index.
 
 ## Setup
 
-The editor's text is styled with Tailwind's `prose` classes, so install [`@tailwindcss/typography`](https://github.com/tailwindlabs/tailwindcss-typography) too, or its headings, lists, and code blocks lose their styling:
-
-```bash
-npm install -D @tailwindcss/typography
-```
-
-Then load the plugin and import the editor's stylesheet into your app's Tailwind stylesheet, after Tailwind itself:
+The editor's text is styled with the `prose` classes from [`@tailwindcss/typography`](https://github.com/tailwindlabs/tailwindcss-typography), or its headings, lists, and code blocks lose their styling. Load that plugin and import the editor's stylesheet in your app's Tailwind stylesheet, after Tailwind itself:
 
 ```css
 @import "tailwindcss";
