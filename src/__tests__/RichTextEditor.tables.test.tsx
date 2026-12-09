@@ -182,9 +182,8 @@ describe('Tables', () => {
 
   describe('Opening the menu', () => {
     const SCROLL_BOX = 'scroll-box'
-    // A scroll box with the editor partway down it, on a screen too short for
-    // the in-table menu above or below its trigger, so the box scrolls the
-    // editor up to make room.
+    // The editor partway down a box on a short screen, so the in-table menu
+    // fits neither above nor below its trigger and the box scrolls to make room.
     const ScrollBox = ({ children }: { children: React.ReactNode }) => (
       <div data-testid={SCROLL_BOX} style={{ height: 400, overflowY: 'auto' }}>
         <div style={{ height: 100 }} />
@@ -217,6 +216,10 @@ describe('Tables', () => {
       // Held as long as a person's click, which gives a menu opened on the
       // press time to follow its trigger up.
       await new Promise((resolve) => setTimeout(resolve, 120))
+      expect(
+        screen.getByTestId(SCROLL_BOX).scrollTop,
+        'nothing moves under a held press'
+      ).toBe(0)
       // Released where it was pressed, on whatever is there now, as a real
       // pointer would be.
       const releaseTarget = document.elementFromPoint(
@@ -250,7 +253,10 @@ describe('Tables', () => {
       const observer = new MutationObserver((records) => {
         for (const { addedNodes } of records) {
           for (const node of addedNodes) {
-            if (node instanceof Element && node.querySelector(menuSelector)) {
+            if (
+              node instanceof Element &&
+              (node.matches(menuSelector) || node.querySelector(menuSelector))
+            ) {
               onMenuMount()
             }
           }
@@ -264,6 +270,22 @@ describe('Tables', () => {
       await waitFor(() => expect(editor).toHaveFocus())
       expect(screen.queryByTestId(TABLE.MENU)).not.toBeInTheDocument()
       expect(onMenuMount).not.toHaveBeenCalled()
+    })
+
+    it('closes on a right-click of its trigger', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await user.click(editor)
+      await openTableMenu(user)
+
+      await user.pointer({
+        keys: '[MouseRight]',
+        target: screen.getByTestId(TABLE.MENU_BTN),
+      })
+
+      await waitFor(() =>
+        expect(screen.queryByTestId(TABLE.MENU)).not.toBeInTheDocument()
+      )
     })
   })
 

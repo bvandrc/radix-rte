@@ -62,6 +62,10 @@ const PASTE_ITEMS = {
   Record<TablePasteSide, { label: string; icon: LucideIcon }>
 >
 
+/** Whether an event is a press that clicks, as Radix's trigger tells one apart. */
+const isPrimaryPress = (event: Event) =>
+  event instanceof PointerEvent && event.button === 0 && !event.ctrlKey
+
 /** Table actions, in a menu so the toolbar stays a single row. */
 export const TableMenu = ({
   editor,
@@ -126,19 +130,17 @@ export const TableMenu = ({
     // the trigger again — or into the editor — would hit the dialog overlay
     // instead, dismissing the menu and dropping focus.
     //
-    // Closing is reported from `onCloseAutoFocus` instead of here: the menu
-    // closes on pointer *down* but focus only comes back on release, and
-    // reporting it early collapses the toolbar for however long the click is
-    // held.
+    // Closing is reported from `onCloseAutoFocus` instead of here: a press
+    // outside closes it on pointer *down* but focus only comes back on
+    // release, and reporting it early collapses the toolbar for however long
+    // the click is held.
     <DropdownMenu modal={false} open={isOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger
         asChild
         ref={triggerRef}
         {...triggerProps}
-        // Opens on the click rather than Radix's press, so the pointer is up
-        // before `makeRoomForMenu` scrolls: released over an item that scrolled
-        // under it, Radix would run that item. The keys still open it on
-        // keydown, through Radix.
+        // On the click, not Radix's press: released over an item that
+        // `makeRoomForMenu` scrolled under it, a press would run that item.
         onPointerDown={(e) => {
           triggerProps.onPointerDown(e)
           e.preventDefault()
@@ -159,10 +161,15 @@ export const TableMenu = ({
         align="start"
         data-testid="radix-rte-table-menu"
         onInteractOutside={(e) => {
-          const target = e.detail.originalEvent.target
-          // The trigger's own click closes it, which dismissing it here first
-          // would turn into opening it again.
-          if (target instanceof Node && triggerRef.current?.contains(target)) {
+          const { originalEvent } = e.detail
+          const { target } = originalEvent
+          // A primary press on the trigger clicks it, which closes the menu;
+          // dismissing it here first would turn that click into reopening it.
+          if (
+            isPrimaryPress(originalEvent) &&
+            target instanceof Node &&
+            triggerRef.current?.contains(target)
+          ) {
             e.preventDefault()
             return
           }
