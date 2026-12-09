@@ -28,9 +28,7 @@ export type RteCommonProps = {
   className?: string
   'data-testid'?: string
   /**
-   * Which formatting features are on.
-   *
-   * Each is `true` by default.
+   * Which formatting features are on. Each is `true` by default.
    *
    * A feature turned off loses both its toolbar control and the Tiptap
    * extensions behind it, so content that uses it, pasted or passed in as
