@@ -4,7 +4,7 @@
  * The extension it drives is in `extensions/table-cut-paste`.
  */
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import {
   useMakeRoomForPopover,
   useTouchKeepsFocus,
@@ -112,6 +112,12 @@ export const TableMenu = ({
     extraHeightPx: 6,
   })
 
+  const [isOpen, setIsOpen] = useState(false)
+  const setMenuOpen = (nextIsOpen: boolean) => {
+    setIsOpen(nextIsOpen)
+    if (nextIsOpen) onToolbarOpenChange(true)
+  }
+
   const chain = () => editor.chain().focus()
   const TriggerIcon = isInTable ? TableConfig : TableIcon
 
@@ -124,10 +130,20 @@ export const TableMenu = ({
     // closes on pointer *down* but focus only comes back on release, and
     // reporting it early collapses the toolbar for however long the click is
     // held.
-    <DropdownMenu
-      modal={false}
-      onOpenChange={(isOpen) => isOpen && onToolbarOpenChange(true)}>
-      <DropdownMenuTrigger asChild ref={triggerRef} {...triggerProps}>
+    <DropdownMenu modal={false} open={isOpen} onOpenChange={setMenuOpen}>
+      <DropdownMenuTrigger
+        asChild
+        ref={triggerRef}
+        {...triggerProps}
+        // Opens on the click rather than Radix's press, so the pointer is up
+        // before `makeRoomForMenu` scrolls: released over an item that scrolled
+        // under it, Radix would run that item. The keys still open it on
+        // keydown, through Radix.
+        onPointerDown={(e) => {
+          triggerProps.onPointerDown(e)
+          e.preventDefault()
+        }}
+        onClick={() => setMenuOpen(!isOpen)}>
         {/* No `isActive`: this opens a menu rather than toggling formatting,
             so it shouldn't report itself as pressed. */}
         <ToolbarButton
@@ -144,6 +160,12 @@ export const TableMenu = ({
         data-testid="radix-rte-table-menu"
         onInteractOutside={(e) => {
           const target = e.detail.originalEvent.target
+          // The trigger's own click closes it, which dismissing it here first
+          // would turn into opening it again.
+          if (target instanceof Node && triggerRef.current?.contains(target)) {
+            e.preventDefault()
+            return
+          }
           wasDismissedFromElsewhere.current = !(
             target instanceof Node && containerRef.current?.contains(target)
           )
