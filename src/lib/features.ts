@@ -30,7 +30,7 @@ export const STARTER_KIT_FEATURES = [
   'codeBlock',
 ] as const satisfies readonly (RteFeature & keyof StarterKitOptions)[]
 
-/** The features to turn off/on. */
+/** Whether each feature is on. */
 export type RteFeaturesResolved = Record<RteFeature, boolean>
 
 /** Which features are on. Any left out are `true`. */
