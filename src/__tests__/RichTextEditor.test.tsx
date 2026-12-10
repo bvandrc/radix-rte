@@ -31,6 +31,7 @@ const {
   NUMBERED_LIST_BTN,
   CODE_BLOCK_BTN,
   TOOLBAR_SEPARATOR,
+  TOOLBAR_ROW,
   CHECKLIST,
   TABLE,
   FULLSCREEN_BTN,
@@ -205,8 +206,7 @@ describe('RichTextEditor', () => {
       )
 
       await user.click(editor)
-      const row = screen.getByTestId(BOLD_BTN).parentElement
-      if (!row) throw new Error('toolbar row not found')
+      const row = screen.getByTestId(TOOLBAR_ROW)
       // As if a previous open had scrolled it to reveal a later button.
       row.scrollLeft = 50
 

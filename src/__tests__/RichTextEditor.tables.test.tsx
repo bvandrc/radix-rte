@@ -1,3 +1,4 @@
+import { mockResizeObserver } from '@bvandrc/react-toolkit/test-support'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { findChildren, type TiptapEditorHTMLElement } from '@tiptap/core'
@@ -8,7 +9,7 @@ import { mockDialogEscape } from '@/test-support/dialog-escape'
 import { SELECTORS } from '@/test-support/selectors'
 import { renderEditor } from './__helpers__'
 
-const { TABLE } = SELECTORS
+const { TABLE, LISTS, BULLET_LIST_BTN } = SELECTORS
 
 const CELL_TEXT = {
   HEADER: 'Step',
@@ -337,6 +338,150 @@ describe('RichTextEditor', () => {
         await insertTable(user, editor)
 
         await clickTableMenuItem(user, TABLE.DELETE_COLUMN)
+
+        expect(editor.querySelectorAll('table th')).toHaveLength(2)
+        expect(editor.querySelectorAll('table td')).toHaveLength(4)
+      })
+    })
+
+    describe('Delete buttons in the toolbar', () => {
+      /** What the toolbar's contents run to, in px. */
+      const CONTENT_WIDTH = {
+        /** Every other button, with a button for each list. */
+        BUTTONS: 100,
+        /** Every other button, with the lists folded into their menu. */
+        BUTTONS_LISTS_FOLDED: 40,
+        DELETE_PAIR: 80,
+      } as const
+      /** Toolbar rows wide enough for everything; for every other button but not the pair, which folding the lists would make room for; and too narrow for the list buttons. */
+      const ROW_WIDTH = {
+        ROOMY: 180,
+        CRAMPED: 150,
+        NARROW: 90,
+      } as const
+
+      /** Lays the toolbar's row out `width` wide, scrolling as wide as what it shows runs. */
+      const mockRowWidth = (width: number) => {
+        // Pinned rather than left to the page's real layout, so a font or style
+        // change can't move a case to the other side of the line. The row is the
+        // only element whose widths the toolbar reads.
+        for (const prop of ['offsetWidth', 'clientWidth'] as const) {
+          vi.spyOn(HTMLElement.prototype, prop, 'get').mockReturnValue(width)
+        }
+        vi.spyOn(
+          HTMLElement.prototype,
+          'scrollWidth',
+          'get'
+        ).mockImplementation(function (this: HTMLElement) {
+          const shows = (testId: string) =>
+            this.querySelector(`[data-testid="${testId}"]`) !== null
+          const buttons = shows(BULLET_LIST_BTN)
+            ? CONTENT_WIDTH.BUTTONS
+            : CONTENT_WIDTH.BUTTONS_LISTS_FOLDED
+          const pair = shows(TABLE.DELETE_ROW_BTN)
+            ? CONTENT_WIDTH.DELETE_PAIR
+            : 0
+          return Math.max(width, buttons + pair)
+        })
+      }
+
+      /** The toolbar's delete buttons a user can reach, by their accessible names. */
+      const queryDeleteButtons = () =>
+        ['Delete row', 'Delete column'].map((name) =>
+          screen.queryByRole('button', { name })
+        )
+
+      it('shows neither outside a table', async () => {
+        mockRowWidth(ROW_WIDTH.ROOMY)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+
+        await user.click(editor)
+
+        for (const button of queryDeleteButtons()) {
+          expect(button).not.toBeInTheDocument()
+        }
+      })
+
+      it('shows both in a table when every other button fits beside them', async () => {
+        mockRowWidth(ROW_WIDTH.ROOMY)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+
+        await insertTable(user, editor)
+
+        for (const button of queryDeleteButtons()) {
+          expect(button).toBeInTheDocument()
+        }
+      })
+
+      it('leaves both to the menu, rather than folding the list buttons, when the toolbar lacks the room', async () => {
+        mockRowWidth(ROW_WIDTH.CRAMPED)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+
+        await insertTable(user, editor)
+
+        for (const button of queryDeleteButtons()) {
+          expect(button).not.toBeInTheDocument()
+        }
+        expect(screen.getByTestId(BULLET_LIST_BTN)).toBeInTheDocument()
+      })
+
+      it('folds the list buttons too where even they lack the room', async () => {
+        mockRowWidth(ROW_WIDTH.NARROW)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+
+        await insertTable(user, editor)
+
+        for (const button of queryDeleteButtons()) {
+          expect(button).not.toBeInTheDocument()
+        }
+        expect(screen.getByTestId(LISTS.MENU_BTN)).toBeInTheDocument()
+      })
+
+      it('hides both as the toolbar narrows past them, and shows them again as it widens', async () => {
+        const resize = mockResizeObserver()
+        mockRowWidth(ROW_WIDTH.ROOMY)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+        await insertTable(user, editor)
+
+        mockRowWidth(ROW_WIDTH.CRAMPED)
+        resize()
+        for (const button of queryDeleteButtons()) {
+          expect(button).not.toBeInTheDocument()
+        }
+
+        mockRowWidth(ROW_WIDTH.ROOMY)
+        resize()
+        for (const button of queryDeleteButtons()) {
+          expect(button).toBeInTheDocument()
+        }
+      })
+
+      it("deletes the caret's row", async () => {
+        mockRowWidth(ROW_WIDTH.ROOMY)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+        await insertTable(user, editor)
+        // Move into a body row, so what's deleted isn't the header.
+        await user.keyboard('{Tab}{Tab}{Tab}')
+
+        await user.click(screen.getByTestId(TABLE.DELETE_ROW_BTN))
+
+        expect(editor.querySelectorAll('table tr')).toHaveLength(2)
+        expect(editor.querySelectorAll('table th')).toHaveLength(3)
+      })
+
+      it("deletes the caret's column", async () => {
+        mockRowWidth(ROW_WIDTH.ROOMY)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+        await insertTable(user, editor)
+
+        await user.click(screen.getByTestId(TABLE.DELETE_COLUMN_BTN))
 
         expect(editor.querySelectorAll('table th')).toHaveLength(2)
         expect(editor.querySelectorAll('table td')).toHaveLength(4)

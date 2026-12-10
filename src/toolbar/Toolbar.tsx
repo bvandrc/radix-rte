@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef } from 'react'
 import { useCollapseToFit } from '@bvandrc/react-toolkit'
 import type { ChainedCommands } from '@tiptap/core'
+import { Table } from '@tiptap/extension-table'
 import { useEditorState } from '@tiptap/react'
 import { mapValues } from 'es-toolkit'
 import {
@@ -20,6 +21,7 @@ import { isListFeature, LIST_FEATURES, LISTS } from '@/lib/lists'
 import { ChecklistMenu } from './ChecklistMenu'
 import { ListsMenu } from './ListsMenu'
 import { TableMenu } from './TableMenu'
+import { TableShortcuts } from './TableShortcuts'
 import {
   ToolbarButton,
   type ToolbarButtonProps,
@@ -115,7 +117,9 @@ export type RteToolbarOptions = {
    * - `menu`: one button, opening a menu to pick a list from. Inside a
    *   checklist, that menu also has what checking an item does.
    *
-   * With fewer than two of them on, the one left is always a button.
+   * With fewer than two of them on, the one left is always a button. In a
+   * table, the toolbar's delete row and column buttons give way before the
+   * list buttons fold.
    * @default 'auto'
    */
   lists?: 'auto' | 'buttons' | 'menu'
@@ -178,15 +182,30 @@ export const Toolbar = ({
     if (isOpen) buttonsRowRef.current?.scrollTo({ left: 0 })
   }, [isOpen])
 
+  const isInTable = useEditorState({
+    editor,
+    selector: ({ editor: e }) => features.table && e.isActive(Table.name),
+  })
+  // The table's delete buttons only earn a place when every other button
+  // fits beside them; past that, they're left to the table menu.
+  const tableShortcutsDontFit = useCollapseToFit({
+    rowRef: buttonsRowRef,
+    isEnabled: isInTable,
+  })
+  const showTableShortcuts = isInTable && !tableShortcutsDontFit
+
   const listsOn = LIST_FEATURES.filter((feature) => features[feature])
   // A menu of one would only add a tap.
   const canCollapseLists = listsOn.length > 1
-  const doesNotFit = useCollapseToFit({
+  const listsDontFit = useCollapseToFit({
     rowRef: buttonsRowRef,
-    isEnabled: canCollapseLists && listsLayout === 'auto',
+    // Measured only once the delete buttons are gone, so they give up their
+    // room before the list buttons fold.
+    isEnabled:
+      canCollapseLists && listsLayout === 'auto' && !showTableShortcuts,
   })
   const showListsMenu =
-    canCollapseLists && (listsLayout === 'menu' || doesNotFit)
+    canCollapseLists && (listsLayout === 'menu' || listsDontFit)
 
   const menuProps = {
     editor,
@@ -229,6 +248,7 @@ export const Toolbar = ({
           text itself off-screen. */}
       <div
         ref={buttonsRowRef}
+        data-testid="radix-rte-toolbar-row"
         className="flex flex-1 gap-0.5 overflow-x-auto px-1.5 py-1">
         {/* Separators fall between the groups left with a control in them,
             so turning a whole group's features off leaves no stray divider. */}
@@ -238,6 +258,8 @@ export const Toolbar = ({
             {group.map(renderButton)}
           </Fragment>
         ))}
+        {/* Right after the table menu, since the table's group comes last. */}
+        {showTableShortcuts && <TableShortcuts editor={editor} />}
       </div>
       {pinned && (
         <div className="flex shrink-0 items-center border-l border-radix-rte-divider px-1.5 py-1">
