@@ -6,15 +6,11 @@
 
 import { useRef } from 'react'
 import { useTouchKeepsFocus } from '@bvandrc/react-toolkit'
-import { findParentNode } from '@tiptap/core'
-import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { type Editor, useEditorState } from '@tiptap/react'
-import { sumBy } from 'es-toolkit'
+import { useEditorState } from '@tiptap/react'
 import { ListTodo, Trash2 } from 'lucide-react'
 
 import {
   ChecklistWithWhenChecked,
-  getCheckedItems,
   WHEN_CHECKED,
   type WhenChecked,
 } from '@/extensions/checklist'
@@ -22,7 +18,8 @@ import {
   ACTIVE_BUTTON_CLASSES,
   ToolbarButton,
   type ToolbarMenuProps,
-} from './ToolbarButton'
+} from '@/toolbar/ToolbarButton'
+import { useWhenChecked } from './hooks/useWhenChecked'
 
 /** The menu's choices for what checking an item does, in menu order. */
 const WHEN_CHECKED_OPTIONS = [
@@ -46,31 +43,6 @@ const WHEN_CHECKED_OPTIONS = [
   label: string
   testId: string
 }[]
-
-/** The checklists the menu's choice applies to: those the selection is in. */
-const getSelectedChecklists = (editor: Editor) => {
-  const { selection, doc } = editor.state
-  const isChecklist = (node: ProseMirrorNode) =>
-    node.type.name === ChecklistWithWhenChecked.name
-  const checklists = new Set<ProseMirrorNode>()
-  // The innermost one around the cursor, and with a range selected, every one
-  // starting inside it, as `updateAttributes` picks them.
-  const closest = findParentNode(isChecklist)(selection)
-  if (closest) checklists.add(closest.node)
-  if (!selection.empty) {
-    doc.nodesBetween(selection.from, selection.to, (node, pos) => {
-      if (pos >= selection.from && isChecklist(node)) checklists.add(node)
-    })
-  }
-  return checklists
-}
-
-/** How many items setting the selected checklists to delete would remove at once. */
-const getSelectedCheckedCount = (editor: Editor) =>
-  sumBy(
-    [...getSelectedChecklists(editor)],
-    (checklist) => getCheckedItems(checklist).length
-  )
 
 /**
  * The toolbar's checklist button, and the menu it opens inside a checklist.
@@ -100,35 +72,12 @@ export const ChecklistMenu = ({
     editor,
     selector: ({ editor: e }) => e.isActive(ChecklistWithWhenChecked.name),
   })
-  const whenChecked = useEditorState({
-    editor,
-    selector: ({ editor: e }): WhenChecked =>
-      e.getAttributes(ChecklistWithWhenChecked.name).whenChecked ??
-      WHEN_CHECKED.STRIKE,
-  })
+  const { whenChecked, chooseWhenChecked } = useWhenChecked(editor, askConfirm)
 
   const wasDismissedFromElsewhere = useRef(false)
   const { triggerProps, contentProps } = useTouchKeepsFocus()
 
   const chain = () => editor.chain().focus()
-
-  const setWhenChecked = (value: string) =>
-    chain()
-      .updateAttributes(ChecklistWithWhenChecked.name, { whenChecked: value })
-      .run()
-
-  const confirmDelete = async (checkedCount: number) => {
-    const items =
-      checkedCount === 1
-        ? 'the checked item'
-        : `the ${checkedCount} checked items`
-    const isConfirmed = await askConfirm({
-      title: 'Delete items when checked?',
-      description: `This also deletes ${items} now.`,
-      confirmLabel: 'Delete',
-    })
-    if (isConfirmed) setWhenChecked(WHEN_CHECKED.DELETE)
-  }
 
   if (!isInList) {
     return (
@@ -173,17 +122,7 @@ export const ChecklistMenu = ({
         <DropdownMenuRadioGroup
           aria-label="When an item is checked"
           value={whenChecked}
-          onValueChange={(value) => {
-            // Radix reports the current choice when it's picked again; updating
-            // the list anyway would add a step that changes nothing to undo.
-            if (value === whenChecked) return
-            const checkedCount =
-              value === WHEN_CHECKED.DELETE
-                ? getSelectedCheckedCount(editor)
-                : 0
-            if (checkedCount > 0) void confirmDelete(checkedCount)
-            else setWhenChecked(value)
-          }}>
+          onValueChange={chooseWhenChecked}>
           {WHEN_CHECKED_OPTIONS.map(({ value, label, testId }) => (
             <DropdownMenuRadioItem
               key={value}
