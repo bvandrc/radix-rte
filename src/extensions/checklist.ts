@@ -1,0 +1,127 @@
+/**
+ * @fileoverview The rich text editor's checklist extensions.
+ *
+ * Adds the per-list choice of what a checked item does, and removes checked
+ * items from lists set to delete them. The menu for it is in
+ * `toolbar/ChecklistMenu`, and the strikethrough is in `styles.css`.
+ */
+
+import { Extension } from '@tiptap/core'
+import {
+  TaskList as Checklist,
+  TaskItem as ChecklistItem,
+} from '@tiptap/extension-list'
+import { Plugin, PluginKey } from '@tiptap/pm/state'
+
+const PLUGIN_NAME = 'deleteCheckedItems'
+
+/** What a checklist does with an item once it's checked. */
+export const WHEN_CHECKED = {
+  /** Strike it through and mute it, the default. */
+  STRIKE: 'strike',
+  /** Leave it looking as it did. */
+  KEEP: 'keep',
+  /** Delete it. */
+  DELETE: 'delete',
+} as const
+
+export type WhenChecked = (typeof WHEN_CHECKED)[keyof typeof WHEN_CHECKED]
+
+/** Persists a checklist's `whenChecked` on its `<ul>`, unless it's the default. */
+const WHEN_CHECKED_ATTR = 'data-when-checked'
+
+/** How lists saved before `whenChecked` marked deleting checked items. */
+const LEGACY_AUTO_DELETE_ATTR = 'data-auto-delete'
+
+const isWhenChecked = (value: string | null): value is WhenChecked =>
+  Object.values<string | null>(WHEN_CHECKED).includes(value)
+
+/**
+ * Adds a per-list `whenChecked` choice, persisted as `data-when-checked` on the
+ * `<ul>` unless it's the default, `strike`.
+ */
+export const ChecklistWithWhenChecked = Checklist.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      whenChecked: {
+        default: WHEN_CHECKED.STRIKE,
+        // `parseHTML`/`renderHTML` are explicit because Tiptap's default would
+        // render a bare `whenChecked="..."` attribute (off the `data-*`
+        // convention `data-checked`/`data-type` use) on every list, even the
+        // default.
+        parseHTML: (element): WhenChecked => {
+          const value = element.getAttribute(WHEN_CHECKED_ATTR)
+          if (isWhenChecked(value)) return value
+          return element.getAttribute(LEGACY_AUTO_DELETE_ATTR) === 'true'
+            ? WHEN_CHECKED.DELETE
+            : WHEN_CHECKED.STRIKE
+        },
+        renderHTML: ({ whenChecked }) =>
+          whenChecked === WHEN_CHECKED.STRIKE
+            ? {}
+            : { [WHEN_CHECKED_ATTR]: whenChecked },
+      },
+    }
+  },
+})
+
+/**
+ * Deletes every checked item in a checklist set to delete them, and the
+ * checklist itself once its last item goes.
+ */
+const deleteCheckedItemsPlugin = new Plugin({
+  key: new PluginKey(PLUGIN_NAME),
+  // An `appendTransaction` (rather than a `ChecklistItem` node view override),
+  // so it sees every way a checkbox can get checked.
+  appendTransaction: (transactions, _oldState, newState) => {
+    if (!transactions.some((transaction) => transaction.docChanged)) {
+      return null
+    }
+
+    const ranges: { from: number; to: number }[] = []
+    newState.doc.descendants((node, pos, parent) => {
+      if (
+        node.type.name !== ChecklistItem.name ||
+        !node.attrs.checked ||
+        parent?.type.name !== Checklist.name ||
+        parent.attrs.whenChecked !== WHEN_CHECKED.DELETE
+      ) {
+        return
+      }
+      if (parent.childCount !== 1) {
+        ranges.push({ from: pos, to: pos + node.nodeSize })
+      } else {
+        // The only item left: drop the whole (now-empty) checklist rather than
+        // leaving a list with zero items, which the schema (`taskItem+`)
+        // doesn't allow. Resolving at `pos` (the taskItem's own start) lands
+        // the resolved position's parent on the taskList itself, so its depth
+        // gives the list's range directly — no need to walk up from the
+        // taskItem.
+        const $pos = newState.doc.resolve(pos)
+        ranges.push({
+          from: $pos.before($pos.depth),
+          to: $pos.after($pos.depth),
+        })
+      }
+    })
+    if (ranges.length === 0) return null
+
+    const tr = newState.tr
+    // Delete from the end backward so earlier ranges' positions stay valid.
+    for (const { from, to } of ranges.reverse()) tr.delete(from, to)
+    return tr
+  },
+})
+
+/**
+ * Removes a checklist item as soon as it's checked, for any checklist set to
+ * delete them — however it got checked: clicking it, the `[x]` input rule, or
+ * a keyboard shortcut.
+ */
+export const DeleteCheckedItems = Extension.create({
+  name: PLUGIN_NAME,
+  addProseMirrorPlugins() {
+    return [deleteCheckedItemsPlugin]
+  },
+})

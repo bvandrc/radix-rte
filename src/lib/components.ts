@@ -32,7 +32,8 @@ export type RteMenuComponents = {
       variant?: 'default' | 'destructive'
     }
   >
-  DropdownMenuCheckboxItem: ComponentLike<typeof DropdownMenu.CheckboxItem>
+  DropdownMenuRadioGroup: ComponentLike<typeof DropdownMenu.RadioGroup>
+  DropdownMenuRadioItem: ComponentLike<typeof DropdownMenu.RadioItem>
   DropdownMenuSeparator: ComponentLike<typeof DropdownMenu.Separator>
 }
 

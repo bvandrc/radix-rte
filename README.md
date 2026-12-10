@@ -50,7 +50,7 @@ The editor doesn't draw its frame, toolbar menus, or full-screen dialog itself. 
 | Part | Stands for |
 | --- | --- |
 | `Field` | The frame around the toolbar and text: a `div` that draws the border, background, and focus ring. |
-| `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuSeparator` | Radix's `DropdownMenu` parts, for the toolbar's checklist and table menus. |
+| `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator` | Radix's `DropdownMenu` parts, for the toolbar's checklist and table menus. |
 | `Dialog`, `DialogContent`, `DialogTitle`, `DialogClose` | Radix's `Dialog` parts, for the full-screen dialog. |
 | `Button` | The full-screen dialog's Save and close buttons, in shadcn's `variant` and `size` names. |
 
@@ -78,7 +78,7 @@ The editor's colors are its own Tailwind theme colors. Each is named for the sha
 | Variable | Colors |
 | --- | --- |
 | `--color-radix-rte-foreground` | Text on active and hovered toolbar buttons. |
-| `--color-radix-rte-muted-foreground` | Placeholder text, and checked checklist items. |
+| `--color-radix-rte-muted-foreground` | Placeholder text, and checked checklist items in a list that strikes them through. |
 | `--color-radix-rte-primary` | Selected table cells, a cut row or column's outline, and the column resize handle. |
 | `--color-radix-rte-secondary` | Active and hovered toolbar buttons' backgrounds, and table header cells. |
 | `--color-radix-rte-border` | Table cell borders. |

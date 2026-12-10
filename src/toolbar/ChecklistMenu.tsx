@@ -1,7 +1,7 @@
 /**
  * @fileoverview The rich text editor toolbar's checklist menu.
  *
- * The extension it drives is in `extensions/checklist-auto-delete`.
+ * The extension it drives is in `extensions/checklist`.
  */
 
 import { useRef } from 'react'
@@ -9,19 +9,47 @@ import { useTouchKeepsFocus } from '@bvandrc/react-toolkit'
 import { useEditorState } from '@tiptap/react'
 import { ListTodo, Trash2 } from 'lucide-react'
 
-import { ChecklistWithAutoDelete } from '@/extensions/checklist-auto-delete'
+import {
+  ChecklistWithWhenChecked,
+  WHEN_CHECKED,
+  type WhenChecked,
+} from '@/extensions/checklist'
 import {
   ACTIVE_BUTTON_CLASSES,
   ToolbarButton,
   type ToolbarMenuProps,
 } from './ToolbarButton'
 
+/** The menu's choices for what checking an item does, in menu order. */
+const WHEN_CHECKED_OPTIONS = [
+  {
+    value: WHEN_CHECKED.STRIKE,
+    label: 'Strike through checked items',
+    testId: 'radix-rte-checklist-strike-checked',
+  },
+  {
+    value: WHEN_CHECKED.KEEP,
+    label: 'Leave checked items as they are',
+    testId: 'radix-rte-checklist-keep-checked',
+  },
+  {
+    value: WHEN_CHECKED.DELETE,
+    label: 'Delete items when checked',
+    testId: 'radix-rte-checklist-auto-delete',
+  },
+] satisfies {
+  value: WhenChecked
+  label: string
+  testId: string
+}[]
+
 /**
  * The toolbar's checklist button, and the menu it opens inside a checklist.
  *
  * Outside a checklist, tapping it inserts one. Inside one, tapping it opens a
- * menu — same interaction as `TableMenu` — with the auto-delete option and a
- * way to remove the checklist.
+ * menu — same interaction as `TableMenu` — with what checking an item does
+ * (strike it through, leave it, or delete it) and a way to remove the
+ * checklist.
  */
 export const ChecklistMenu = ({
   editor,
@@ -29,21 +57,23 @@ export const ChecklistMenu = ({
   onToolbarOpenChange,
   components: {
     DropdownMenu,
-    DropdownMenuCheckboxItem,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
   },
 }: ToolbarMenuProps) => {
   const isInList = useEditorState({
     editor,
-    selector: ({ editor: e }) => e.isActive(ChecklistWithAutoDelete.name),
+    selector: ({ editor: e }) => e.isActive(ChecklistWithWhenChecked.name),
   })
-  const autoDelete = useEditorState({
+  const whenChecked = useEditorState({
     editor,
-    selector: ({ editor: e }) =>
-      Boolean(e.getAttributes(ChecklistWithAutoDelete.name).autoDelete),
+    selector: ({ editor: e }): WhenChecked =>
+      e.getAttributes(ChecklistWithWhenChecked.name).whenChecked ??
+      WHEN_CHECKED.STRIKE,
   })
 
   const wasDismissedFromElsewhere = useRef(false)
@@ -91,18 +121,25 @@ export const ChecklistMenu = ({
           onToolbarOpenChange(keepEditing)
           wasDismissedFromElsewhere.current = false
         }}>
-        <DropdownMenuCheckboxItem
-          checked={autoDelete}
-          data-testid="radix-rte-checklist-auto-delete"
-          onCheckedChange={(checked) =>
+        <DropdownMenuRadioGroup
+          aria-label="When an item is checked"
+          value={whenChecked}
+          onValueChange={(value) =>
             chain()
-              .updateAttributes(ChecklistWithAutoDelete.name, {
-                autoDelete: checked,
+              .updateAttributes(ChecklistWithWhenChecked.name, {
+                whenChecked: value,
               })
               .run()
           }>
-          Delete item when checked
-        </DropdownMenuCheckboxItem>
+          {WHEN_CHECKED_OPTIONS.map(({ value, label, testId }) => (
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              data-testid={testId}>
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           label="Remove checklist"

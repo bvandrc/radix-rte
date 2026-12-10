@@ -62,11 +62,12 @@
       & > div {
         flex: 1;
       }
+    }
 
-      &[data-checked="true"] > div {
-        text-decoration: line-through;
-        color: var(--color-radix-rte-muted-foreground);
-      }
+    /* Only the list's own items: a nested list has a choice of its own. */
+    &:not([data-when-checked]) > li[data-checked="true"] > div {
+      text-decoration: line-through;
+      color: var(--color-radix-rte-muted-foreground);
     }
   }
 
