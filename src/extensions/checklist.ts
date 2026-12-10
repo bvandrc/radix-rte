@@ -7,10 +7,7 @@
  */
 
 import { Extension } from '@tiptap/core'
-import {
-  TaskList as Checklist,
-  TaskItem as ChecklistItem,
-} from '@tiptap/extension-list'
+import { TaskList as Checklist } from '@tiptap/extension-list'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 
 const PLUGIN_NAME = 'deleteCheckedItems'
@@ -80,29 +77,31 @@ const deleteCheckedItemsPlugin = new Plugin({
     }
 
     const ranges: { from: number; to: number }[] = []
-    newState.doc.descendants((node, pos, parent) => {
+    newState.doc.descendants((node, pos) => {
+      // Inside a range already going, so nothing in it needs deleting too.
+      if (ranges.some(({ from, to }) => pos > from && pos < to)) return false
       if (
-        node.type.name !== ChecklistItem.name ||
-        !node.attrs.checked ||
-        parent?.type.name !== Checklist.name ||
-        parent.attrs.whenChecked !== WHEN_CHECKED.DELETE
+        node.type.name !== Checklist.name ||
+        node.attrs.whenChecked !== WHEN_CHECKED.DELETE
       ) {
         return
       }
-      if (parent.childCount !== 1) {
-        ranges.push({ from: pos, to: pos + node.nodeSize })
+
+      const itemRanges: { from: number; to: number }[] = []
+      node.forEach((item, offset) => {
+        // `+ 1` steps inside the list's opening token.
+        const from = pos + 1 + offset
+        if (item.attrs.checked) {
+          itemRanges.push({ from, to: from + item.nodeSize })
+        }
+      })
+      if (itemRanges.length < node.childCount) {
+        ranges.push(...itemRanges)
       } else {
-        // The only item left: drop the whole (now-empty) checklist rather than
-        // leaving a list with zero items, which the schema (`taskItem+`)
-        // doesn't allow. Resolving at `pos` (the taskItem's own start) lands
-        // the resolved position's parent on the taskList itself, so its depth
-        // gives the list's range directly — no need to walk up from the
-        // taskItem.
-        const $pos = newState.doc.resolve(pos)
-        ranges.push({
-          from: $pos.before($pos.depth),
-          to: $pos.after($pos.depth),
-        })
+        // Every item is going: drop the whole list. Deleting the items one by
+        // one would leave it empty, which the schema (`taskItem+`) refills
+        // with a blank item.
+        ranges.push({ from: pos, to: pos + node.nodeSize })
       }
     })
     if (ranges.length === 0) return null

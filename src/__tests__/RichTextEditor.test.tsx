@@ -397,6 +397,36 @@ describe('RichTextEditor', () => {
       )
     })
 
+    it('removes items already checked once deleting is chosen', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await user.click(getCheckboxes(editor)[0])
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+
+      await waitFor(() =>
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
+      )
+      expect(editor.querySelector(CHECKLIST.UNCHECKED_ITEM)).toHaveTextContent(
+        ITEM_TEXT.TWO
+      )
+    })
+
+    it('removes the whole checklist when deleting is chosen with every item checked', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await user.click(getCheckboxes(editor)[0])
+      await user.click(getCheckboxes(editor)[1])
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+
+      await waitFor(() =>
+        expect(editor.querySelectorAll(CHECKLIST.LIST)).toHaveLength(0)
+      )
+    })
+
     it('deletes checked items in a list saved with the old auto-delete flag', async () => {
       const user = userEvent.setup()
       const { editor } = renderEditor({
