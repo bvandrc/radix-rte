@@ -11,7 +11,8 @@ import type {
 } from '@bvandrc/radix-rich-text-editor'
 import { AlertDialog } from 'radix-ui'
 
-import { Button } from './components/Button'
+import { cn } from '../lib/cn'
+import { Button } from './Button'
 import {
   DIALOG_CONTENT_CLASSES,
   DIALOG_OVERLAY_CLASSES,
@@ -19,7 +20,7 @@ import {
   DialogClose,
   DialogContent,
   DialogTitle,
-} from './components/Dialog'
+} from './Dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,8 +29,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from './components/DropdownMenu'
-import { cn } from './lib/cn'
+} from './DropdownMenu'
 
 // Typed rather than `satisfies`-checked: tsdown checks the types of the whole
 // program, and an inferred type here names Radix's inner packages, which fails.
