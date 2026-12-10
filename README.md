@@ -71,6 +71,8 @@ Every formatting feature is on by default. Turn one off with `features`, like `f
 
 `bold`, `italic`, `strike`, `bulletList`, `orderedList`, `checklist`, `codeBlock`, and `table`.
 
+Setting a checklist that already has checked items to delete them asks first, with the browser's `confirm`. In a sandboxed iframe, the sandbox needs `allow-modals`, or `confirm` returns false without asking and that switch never goes through.
+
 ## Theming
 
 The editor's colors are its own Tailwind theme colors. Each is named for the shadcn color of its role and defaults to it, so an app with a shadcn theme needs to set nothing. To change one, set it in your own `@theme` or on `:root`.
