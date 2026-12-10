@@ -9,10 +9,12 @@ import { useTouchKeepsFocus } from '@bvandrc/react-toolkit'
 import { findParentNode } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { type Editor, useEditorState } from '@tiptap/react'
+import { sumBy } from 'es-toolkit'
 import { ListTodo, Trash2 } from 'lucide-react'
 
 import {
   ChecklistWithWhenChecked,
+  getCheckedItems,
   WHEN_CHECKED,
   type WhenChecked,
 } from '@/extensions/checklist'
@@ -70,12 +72,10 @@ const getSelectedChecklists = (editor: Editor) => {
  * Asks with the browser's own `confirm` only when there are some to remove.
  */
 const getShouldSwitchToDelete = (editor: Editor) => {
-  let checkedCount = 0
-  for (const checklist of getSelectedChecklists(editor)) {
-    checklist.forEach((item) => {
-      if (item.attrs.checked) checkedCount++
-    })
-  }
+  const checkedCount = sumBy(
+    [...getSelectedChecklists(editor)],
+    (checklist) => getCheckedItems(checklist).length
+  )
   if (checkedCount === 0) return true
   const items = checkedCount === 1 ? 'item' : `${checkedCount} items`
   return window.confirm(

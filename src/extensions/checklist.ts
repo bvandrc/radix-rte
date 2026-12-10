@@ -8,6 +8,7 @@
 
 import { Extension } from '@tiptap/core'
 import { TaskList as Checklist } from '@tiptap/extension-list'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 
 const PLUGIN_NAME = 'deleteCheckedItems'
@@ -63,6 +64,15 @@ export const ChecklistWithWhenChecked = Checklist.extend({
   },
 })
 
+/** The checked items directly in `checklist`, each with its offset inside it. */
+export const getCheckedItems = (checklist: ProseMirrorNode) => {
+  const checkedItems: { item: ProseMirrorNode; offset: number }[] = []
+  checklist.forEach((item, offset) => {
+    if (item.attrs.checked) checkedItems.push({ item, offset })
+  })
+  return checkedItems
+}
+
 /**
  * Deletes every checked item in a checklist set to delete them, and the
  * checklist itself once its last item goes.
@@ -87,13 +97,10 @@ const deleteCheckedItemsPlugin = new Plugin({
         return
       }
 
-      const itemRanges: { from: number; to: number }[] = []
-      node.forEach((item, offset) => {
+      const itemRanges = getCheckedItems(node).map(({ item, offset }) => {
         // `+ 1` steps inside the list's opening token.
         const from = pos + 1 + offset
-        if (item.attrs.checked) {
-          itemRanges.push({ from, to: from + item.nodeSize })
-        }
+        return { from, to: from + item.nodeSize }
       })
       if (itemRanges.length < node.childCount) {
         ranges.push(...itemRanges)
