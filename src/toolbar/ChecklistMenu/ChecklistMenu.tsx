@@ -4,7 +4,6 @@
  * The extension it drives is in `extensions/checklist`.
  */
 
-import { useRef } from 'react'
 import { useTouchKeepsFocus } from '@bvandrc/react-toolkit'
 import { useEditorState } from '@tiptap/react'
 import { ListTodo, Trash2 } from 'lucide-react'
@@ -14,6 +13,7 @@ import {
   WHEN_CHECKED,
   type WhenChecked,
 } from '@/extensions/checklist'
+import { useMenuReturnsToEditor } from '@/hooks/useMenuReturnsToEditor'
 import {
   ACTIVE_BUTTON_CLASSES,
   ToolbarButton,
@@ -74,8 +74,12 @@ export const ChecklistMenu = ({
   })
   const { whenChecked, chooseWhenChecked } = useWhenChecked(editor, askConfirm)
 
-  const wasDismissedFromElsewhere = useRef(false)
   const { triggerProps, contentProps } = useTouchKeepsFocus()
+  const returnToEditor = useMenuReturnsToEditor({
+    editor,
+    containerRef,
+    onToolbarOpenChange,
+  })
 
   const chain = () => editor.chain().focus()
 
@@ -106,19 +110,7 @@ export const ChecklistMenu = ({
         {...contentProps}
         align="start"
         data-testid="radix-rte-checklist-menu"
-        onInteractOutside={(e) => {
-          const target = e.detail.originalEvent.target
-          wasDismissedFromElsewhere.current = !(
-            target instanceof Node && containerRef.current?.contains(target)
-          )
-        }}
-        onCloseAutoFocus={(e) => {
-          e.preventDefault()
-          const keepEditing = !wasDismissedFromElsewhere.current
-          if (keepEditing) editor.commands.focus()
-          onToolbarOpenChange(keepEditing)
-          wasDismissedFromElsewhere.current = false
-        }}>
+        {...returnToEditor}>
         <DropdownMenuRadioGroup
           aria-label="When an item is checked"
           value={whenChecked}
