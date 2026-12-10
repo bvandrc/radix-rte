@@ -9,7 +9,7 @@ import { mockDialogEscape } from '@/test-support/dialog-escape'
 import { SELECTORS } from '@/test-support/selectors'
 import { renderEditor } from './__helpers__'
 
-const { TABLE } = SELECTORS
+const { TABLE, LISTS, BULLET_LIST_BTN } = SELECTORS
 
 const CELL_TEXT = {
   HEADER: 'Step',
@@ -345,25 +345,44 @@ describe('RichTextEditor', () => {
     })
 
     describe('Delete buttons in the toolbar', () => {
-      /** Every element's layout width -- the buttons always shown, and the delete pair, alike. */
-      const CONTENT_WIDTH = 40
-      /** Toolbar rows exactly wide enough for the delete pair, and a pixel short. */
+      /** What the toolbar's contents run to, in px. */
+      const CONTENT_WIDTH = {
+        /** Every other button, with a button for each list. */
+        BUTTONS: 100,
+        /** Every other button, with the lists folded into their menu. */
+        BUTTONS_LISTS_FOLDED: 40,
+        DELETE_PAIR: 80,
+      } as const
+      /** Toolbar rows wide enough for everything; for every other button but not the pair, which folding the lists would make room for; and too narrow for the list buttons. */
       const ROW_WIDTH = {
-        ROOMY: 2 * CONTENT_WIDTH,
-        CRAMPED: 2 * CONTENT_WIDTH - 1,
+        ROOMY: 180,
+        CRAMPED: 150,
+        NARROW: 90,
       } as const
 
-      /** Lays the toolbar's row out `width` wide, around contents of `CONTENT_WIDTH`. */
+      /** Lays the toolbar's row out `width` wide, scrolling as wide as what it shows runs. */
       const mockRowWidth = (width: number) => {
         // Pinned rather than left to the page's real layout, so a font or style
         // change can't move a case to the other side of the line. The row is the
-        // only element whose `clientWidth` the toolbar reads.
-        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(
-          CONTENT_WIDTH
-        )
-        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(
-          width
-        )
+        // only element whose widths the toolbar reads.
+        for (const prop of ['offsetWidth', 'clientWidth'] as const) {
+          vi.spyOn(HTMLElement.prototype, prop, 'get').mockReturnValue(width)
+        }
+        vi.spyOn(
+          HTMLElement.prototype,
+          'scrollWidth',
+          'get'
+        ).mockImplementation(function (this: HTMLElement) {
+          const shows = (testId: string) =>
+            this.querySelector(`[data-testid="${testId}"]`) !== null
+          const buttons = shows(BULLET_LIST_BTN)
+            ? CONTENT_WIDTH.BUTTONS
+            : CONTENT_WIDTH.BUTTONS_LISTS_FOLDED
+          const pair = shows(TABLE.DELETE_ROW_BTN)
+            ? CONTENT_WIDTH.DELETE_PAIR
+            : 0
+          return Math.max(width, buttons + pair)
+        })
       }
 
       /** The toolbar's delete buttons a user can reach, by their accessible names. */
@@ -379,15 +398,12 @@ describe('RichTextEditor', () => {
 
         await user.click(editor)
 
-        expect(
-          screen.queryByTestId(TABLE.DELETE_ROW_BTN)
-        ).not.toBeInTheDocument()
-        expect(
-          screen.queryByTestId(TABLE.DELETE_COLUMN_BTN)
-        ).not.toBeInTheDocument()
+        for (const button of queryDeleteButtons()) {
+          expect(button).not.toBeInTheDocument()
+        }
       })
 
-      it('shows both in a table when the toolbar has room', async () => {
+      it('shows both in a table when every other button fits beside them', async () => {
         mockRowWidth(ROW_WIDTH.ROOMY)
         const user = userEvent.setup()
         const { editor } = renderEditor()
@@ -399,7 +415,7 @@ describe('RichTextEditor', () => {
         }
       })
 
-      it('leaves both to the menu when the toolbar lacks the room', async () => {
+      it('leaves both to the menu, rather than folding the list buttons, when the toolbar lacks the room', async () => {
         mockRowWidth(ROW_WIDTH.CRAMPED)
         const user = userEvent.setup()
         const { editor } = renderEditor()
@@ -409,9 +425,23 @@ describe('RichTextEditor', () => {
         for (const button of queryDeleteButtons()) {
           expect(button).not.toBeInTheDocument()
         }
+        expect(screen.getByTestId(BULLET_LIST_BTN)).toBeInTheDocument()
       })
 
-      it('hides both once the toolbar narrows past them', async () => {
+      it('folds the list buttons too where even they lack the room', async () => {
+        mockRowWidth(ROW_WIDTH.NARROW)
+        const user = userEvent.setup()
+        const { editor } = renderEditor()
+
+        await insertTable(user, editor)
+
+        for (const button of queryDeleteButtons()) {
+          expect(button).not.toBeInTheDocument()
+        }
+        expect(screen.getByTestId(LISTS.MENU_BTN)).toBeInTheDocument()
+      })
+
+      it('hides both as the toolbar narrows past them, and shows them again as it widens', async () => {
         const resize = mockResizeObserver()
         mockRowWidth(ROW_WIDTH.ROOMY)
         const user = userEvent.setup()
@@ -420,9 +450,14 @@ describe('RichTextEditor', () => {
 
         mockRowWidth(ROW_WIDTH.CRAMPED)
         resize()
-
         for (const button of queryDeleteButtons()) {
           expect(button).not.toBeInTheDocument()
+        }
+
+        mockRowWidth(ROW_WIDTH.ROOMY)
+        resize()
+        for (const button of queryDeleteButtons()) {
+          expect(button).toBeInTheDocument()
         }
       })
 

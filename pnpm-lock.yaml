@@ -176,8 +176,8 @@ importers:
   .:
     dependencies:
       '@bvandrc/react-toolkit':
-        specifier: ^2.7
-        version: 2.10.0(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vitest@5.1.1)
+        specifier: ^2.12
+        version: 2.12.1(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vitest@5.1.1)
       '@tiptap/core':
         specifier: ^3
         version: 3.35.0(@tiptap/pm@3.35.0)
@@ -371,8 +371,8 @@ packages:
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
-  '@bvandrc/react-toolkit@2.10.0':
-    resolution: {integrity: sha512-oM1sbCsutWpgKYgwg3mPsylkA6r4rnQvExAUflAutfWg6lV2QTxqhNs37VnGlbhptoj12HuE5XTKUmrvWbSzEA==}
+  '@bvandrc/react-toolkit@2.12.1':
+    resolution: {integrity: sha512-uLBX1rBI7jZ4Pzkqov0gsDEQ/4BZ6mJo5R+J3XZskkZggSp/y/CErTBk0yDQG4SeAabKIDoPMzsTMZ8ymicQUg==}
     engines: {node: '>=20'}
     peerDependencies:
       '@testing-library/react': ^16
@@ -2649,7 +2649,7 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@bvandrc/react-toolkit@2.10.0(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vitest@5.1.1)':
+  '@bvandrc/react-toolkit@2.12.1(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vitest@5.1.1)':
     dependencies:
       es-toolkit: 1.53.2
       react: 19.3.1

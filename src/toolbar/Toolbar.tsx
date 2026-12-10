@@ -1,26 +1,25 @@
 /** @fileoverview The rich text editor's formatting toolbar. */
 
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
+import { useCollapseToFit } from '@bvandrc/react-toolkit'
 import type { ChainedCommands } from '@tiptap/core'
-import { BulletList, OrderedList } from '@tiptap/extension-list'
+import { Table } from '@tiptap/extension-table'
 import { useEditorState } from '@tiptap/react'
 import { mapValues } from 'es-toolkit'
 import {
   Bold,
   Italic,
-  List,
-  ListOrdered,
   type LucideIcon,
   SquareCode,
   Strikethrough,
 } from 'lucide-react'
 import type { MultidimensionalReadonlyArray } from 'type-fest'
 
-import { useHasRoomFor } from '@/hooks/useHasRoomFor'
-import { cn } from '@/lib/cn'
 import { MARK, NODE } from '@/lib/constants'
 import type { RteFeature, RteFeaturesResolved } from '@/lib/features'
+import { isListFeature, LIST_FEATURES, LISTS } from '@/lib/lists'
 import { ChecklistMenu } from './ChecklistMenu'
+import { ListsMenu } from './ListsMenu'
 import { TableMenu } from './TableMenu'
 import { TableShortcuts } from './TableShortcuts'
 import {
@@ -78,20 +77,8 @@ const BUTTONS = {
     name: MARK.STRIKE,
     toggle: (chain) => chain.toggleStrike(),
   },
-  bulletList: {
-    label: 'Bullet list',
-    testId: 'radix-rte-bullet-list',
-    Icon: List,
-    name: BulletList.name,
-    toggle: (chain) => chain.toggleBulletList(),
-  },
-  orderedList: {
-    label: 'Numbered list',
-    testId: 'radix-rte-numbered-list',
-    Icon: ListOrdered,
-    name: OrderedList.name,
-    toggle: (chain) => chain.toggleOrderedList(),
-  },
+  bulletList: { ...LISTS.bulletList, testId: 'radix-rte-bullet-list' },
+  orderedList: { ...LISTS.orderedList, testId: 'radix-rte-numbered-list' },
   checklist: { Renderer: ChecklistMenu },
   codeBlock: {
     label: 'Code block',
@@ -105,10 +92,9 @@ const BUTTONS = {
 
 /** Every control's feature, in toolbar order, grouped between separators. */
 // TODO (low priority): some day allow groups and order to be configurable by the consumer
-// TODO (low priority): some day allow list menu to be configurable as collapsible
 const GROUPS = [
   ['bold', 'italic', 'strike'],
-  ['bulletList', 'orderedList', 'checklist'],
+  LIST_FEATURES,
   ['codeBlock'],
   ['table'],
 ] as const satisfies MultidimensionalReadonlyArray<RteFeature, 2>
@@ -118,6 +104,26 @@ const getShownGroups = (features: RteFeaturesResolved) =>
   GROUPS.map((group) => group.filter((feature) => features[feature])).filter(
     (group) => group.length > 0
   )
+
+/** How the toolbar lays out its list controls. */
+export type RteToolbarOptions = {
+  /**
+   * How to show the bullet list, numbered list, and checklist controls.
+   *
+   * - `auto`: buttons while the whole toolbar fits without scrolling, and the
+   *   menu once it doesn't, judged by the toolbar's own width rather than the
+   *   screen's, and kept up to date as it resizes.
+   * - `buttons`: a button for each, at any width.
+   * - `menu`: one button, opening a menu to pick a list from. Inside a
+   *   checklist, that menu also has what checking an item does.
+   *
+   * With fewer than two of them on, the one left is always a button. In a
+   * table, the toolbar's delete row and column buttons give way before the
+   * list buttons fold.
+   * @default 'auto'
+   */
+  lists?: 'auto' | 'buttons' | 'menu'
+}
 
 export type ToolbarProps = Pick<
   ToolbarMenuProps,
@@ -133,10 +139,13 @@ export type ToolbarProps = Pick<
   features: RteFeaturesResolved
   /** Pinned after the scrolling row of buttons, so it's reachable at any width. */
   pinned?: React.ReactNode
+  /** How it lays out its controls. */
+  options?: RteToolbarOptions
 }
 
 /**
- * The editor's formatting buttons, with the checklist and table menus, and
+ * The editor's formatting buttons, with the checklist and table menus, the
+ * lists menu where `options` collapses the list buttons into one, and
  * whatever's `pinned` at its end.
  */
 export const Toolbar = ({
@@ -148,6 +157,7 @@ export const Toolbar = ({
   isOpen,
   features,
   pinned,
+  options: { lists: listsLayout = 'auto' } = {},
 }: ToolbarProps) => {
   const active = useEditorState({
     editor,
@@ -167,20 +177,35 @@ export const Toolbar = ({
   // rather than wherever a prior open happened to leave it (observed
   // drifting there, seemingly from the collapsible wrapper's own height
   // transition interacting with the browser's scroll handling).
-  const [buttonsRow, setButtonsRow] = useState<HTMLDivElement | null>(null)
+  const buttonsRowRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (isOpen) buttonsRow?.scrollTo({ left: 0 })
-  }, [isOpen, buttonsRow])
+    if (isOpen) buttonsRowRef.current?.scrollTo({ left: 0 })
+  }, [isOpen])
 
-  // Some buttons only earn a place when the row has the width for them
-  // without scrolling; past that, they're left to their menus.
-  const [alwaysShown, setAlwaysShown] = useState<HTMLDivElement | null>(null)
-  const [ifRoom, setIfRoom] = useState<HTMLDivElement | null>(null)
-  const hasRoom = useHasRoomFor({
-    row: buttonsRow,
-    content: alwaysShown,
-    extra: ifRoom,
+  const isInTable = useEditorState({
+    editor,
+    selector: ({ editor: e }) => features.table && e.isActive(Table.name),
   })
+  // The table's delete buttons only earn a place when every other button
+  // fits beside them; past that, they're left to the table menu.
+  const tableShortcutsDontFit = useCollapseToFit({
+    rowRef: buttonsRowRef,
+    isEnabled: isInTable,
+  })
+  const showTableShortcuts = isInTable && !tableShortcutsDontFit
+
+  const listsOn = LIST_FEATURES.filter((feature) => features[feature])
+  // A menu of one would only add a tap.
+  const canCollapseLists = listsOn.length > 1
+  const listsDontFit = useCollapseToFit({
+    rowRef: buttonsRowRef,
+    // Measured only once the delete buttons are gone, so they give up their
+    // room before the list buttons fold.
+    isEnabled:
+      canCollapseLists && listsLayout === 'auto' && !showTableShortcuts,
+  })
+  const showListsMenu =
+    canCollapseLists && (listsLayout === 'menu' || listsDontFit)
 
   const menuProps = {
     editor,
@@ -191,6 +216,12 @@ export const Toolbar = ({
   } satisfies ToolbarMenuProps
 
   const renderButton = (feature: RteFeature) => {
+    if (showListsMenu && isListFeature(feature)) {
+      // The menu takes the first list's place, and the rest's.
+      return feature === listsOn[0] ? (
+        <ListsMenu key="lists" {...menuProps} lists={listsOn} />
+      ) : null
+    }
     const button: ToolbarButtonSpec = BUTTONS[feature]
     if (isMenuButton(button)) {
       return <button.Renderer key={feature} {...menuProps} />
@@ -216,36 +247,19 @@ export const Toolbar = ({
           sizes they're wider than a phone, and a second row would push the
           text itself off-screen. */}
       <div
-        ref={setButtonsRow}
+        ref={buttonsRowRef}
         data-testid="radix-rte-toolbar-row"
-        className="relative flex flex-1 overflow-x-auto px-1.5 py-1">
-        <div ref={setAlwaysShown} className="flex shrink-0 gap-0.5">
-          {/* Separators fall between the groups left with a control in them,
-              so turning a whole group's features off leaves no stray divider. */}
-          {getShownGroups(features).map((group, i) => (
-            <Fragment key={group.join()}>
-              {i > 0 && <ToolbarSeparator />}
-              {group.map(renderButton)}
-            </Fragment>
-          ))}
-        </div>
+        className="flex flex-1 gap-0.5 overflow-x-auto px-1.5 py-1">
+        {/* Separators fall between the groups left with a control in them,
+            so turning a whole group's features off leaves no stray divider. */}
+        {getShownGroups(features).map((group, i) => (
+          <Fragment key={group.join()}>
+            {i > 0 && <ToolbarSeparator />}
+            {group.map(renderButton)}
+          </Fragment>
+        ))}
         {/* Right after the table menu, since the table's group comes last. */}
-        {features.table && (
-          <div
-            ref={setIfRoom}
-            // `invisible` already keeps it from focus and screen readers;
-            // `aria-hidden` says so to anything that doesn't compute styles.
-            aria-hidden={!hasRoom || undefined}
-            className={cn(
-              // The gap is padding, so it's measured with the buttons.
-              'flex shrink-0 gap-0.5 pl-0.5 empty:hidden',
-              // Out of the flow, so it takes no room, yet keeps its width to
-              // measure.
-              !hasRoom && 'invisible absolute top-0 left-0'
-            )}>
-            <TableShortcuts editor={editor} />
-          </div>
-        )}
+        {showTableShortcuts && <TableShortcuts editor={editor} />}
       </div>
       {pinned && (
         <div className="flex shrink-0 items-center border-l border-radix-rte-divider px-1.5 py-1">

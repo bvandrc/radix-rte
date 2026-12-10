@@ -2,8 +2,8 @@
  * @fileoverview The rich text editor's checklist extensions.
  *
  * Adds the per-list choice of what a checked item does, and removes checked
- * items from lists set to delete them. The menu for it is in
- * `toolbar/ChecklistMenu`, and the strikethrough is in `styles.css`.
+ * items from lists set to delete them. The menu choice for it is in
+ * `toolbar/WhenCheckedRadioGroup`, and the strikethrough is in `styles.css`.
  */
 
 import { Extension } from '@tiptap/core'

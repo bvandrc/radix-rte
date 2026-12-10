@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay } from 'es-toolkit'
 
@@ -231,6 +238,24 @@ describe('RichTextEditor', () => {
       await waitFor(() =>
         expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(false)
       )
+    })
+
+    it('unmounts cleanly with a menu still open', async () => {
+      const user = userEvent.setup()
+      const onError = vi.fn()
+      window.addEventListener('error', onError)
+      onTestFinished(() => window.removeEventListener('error', onError))
+      const { editor } = renderEditor()
+      await user.click(editor)
+      await user.click(screen.getByTestId(TABLE.MENU_BTN))
+      await screen.findByTestId(TABLE.MENU)
+
+      // As a host would, closing whatever the editor sits in.
+      cleanup()
+      // Radix hands focus back a tick after the menu unmounts.
+      await delay(50)
+
+      expect(onError).not.toHaveBeenCalled()
     })
 
     it('closes as soon as focus tabs away', async () => {

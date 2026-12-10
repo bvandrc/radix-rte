@@ -4,45 +4,21 @@
  * The extension it drives is in `extensions/checklist`.
  */
 
-import { useRef } from 'react'
 import { useTouchKeepsFocus } from '@bvandrc/react-toolkit'
 import { useEditorState } from '@tiptap/react'
-import { ListTodo, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 
-import {
-  ChecklistWithWhenChecked,
-  WHEN_CHECKED,
-  type WhenChecked,
-} from '@/extensions/checklist'
+import { ChecklistWithWhenChecked } from '@/extensions/checklist'
+import { useMenuReturnsToEditor } from '@/hooks/useMenuReturnsToEditor'
+import { LISTS } from '@/lib/lists'
 import {
   ACTIVE_BUTTON_CLASSES,
   ToolbarButton,
   type ToolbarMenuProps,
-} from '@/toolbar/ToolbarButton'
-import { useWhenChecked } from './hooks/useWhenChecked'
+} from './ToolbarButton'
+import { WhenCheckedRadioGroup } from './WhenCheckedRadioGroup'
 
-/** The menu's choices for what checking an item does, in menu order. */
-const WHEN_CHECKED_OPTIONS = [
-  {
-    value: WHEN_CHECKED.STRIKE,
-    label: 'Strike through checked items',
-    testId: 'radix-rte-checklist-strike-checked',
-  },
-  {
-    value: WHEN_CHECKED.KEEP,
-    label: 'Leave checked items as they are',
-    testId: 'radix-rte-checklist-keep-checked',
-  },
-  {
-    value: WHEN_CHECKED.DELETE,
-    label: 'Delete items when checked',
-    testId: 'radix-rte-checklist-auto-delete',
-  },
-] satisfies {
-  value: WhenChecked
-  label: string
-  testId: string
-}[]
+const { label: LABEL, Icon } = LISTS.checklist
 
 /**
  * The toolbar's checklist button, and the menu it opens inside a checklist.
@@ -58,34 +34,36 @@ export const ChecklistMenu = ({
   containerRef,
   onToolbarOpenChange,
   askConfirm,
-  components: {
+  components,
+}: ToolbarMenuProps) => {
+  const {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-  },
-}: ToolbarMenuProps) => {
+  } = components
   const isInList = useEditorState({
     editor,
     selector: ({ editor: e }) => e.isActive(ChecklistWithWhenChecked.name),
   })
-  const { whenChecked, chooseWhenChecked } = useWhenChecked(editor, askConfirm)
 
-  const wasDismissedFromElsewhere = useRef(false)
   const { triggerProps, contentProps } = useTouchKeepsFocus()
+  const returnToEditor = useMenuReturnsToEditor({
+    editor,
+    containerRef,
+    onToolbarOpenChange,
+  })
 
   const chain = () => editor.chain().focus()
 
   if (!isInList) {
     return (
       <ToolbarButton
-        label="Checklist"
+        label={LABEL}
         data-testid="radix-rte-checklist"
         onClick={() => chain().toggleTaskList().run()}>
-        <ListTodo />
+        <Icon />
       </ToolbarButton>
     )
   }
@@ -99,39 +77,19 @@ export const ChecklistMenu = ({
           label="Checklist options"
           data-testid="radix-rte-checklist"
           className={ACTIVE_BUTTON_CLASSES}>
-          <ListTodo />
+          <Icon />
         </ToolbarButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         {...contentProps}
         align="start"
         data-testid="radix-rte-checklist-menu"
-        onInteractOutside={(e) => {
-          const target = e.detail.originalEvent.target
-          wasDismissedFromElsewhere.current = !(
-            target instanceof Node && containerRef.current?.contains(target)
-          )
-        }}
-        onCloseAutoFocus={(e) => {
-          e.preventDefault()
-          const keepEditing = !wasDismissedFromElsewhere.current
-          if (keepEditing) editor.commands.focus()
-          onToolbarOpenChange(keepEditing)
-          wasDismissedFromElsewhere.current = false
-        }}>
-        <DropdownMenuRadioGroup
-          aria-label="When an item is checked"
-          value={whenChecked}
-          onValueChange={chooseWhenChecked}>
-          {WHEN_CHECKED_OPTIONS.map(({ value, label, testId }) => (
-            <DropdownMenuRadioItem
-              key={value}
-              value={value}
-              data-testid={testId}>
-              {label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        {...returnToEditor}>
+        <WhenCheckedRadioGroup
+          editor={editor}
+          askConfirm={askConfirm}
+          components={components}
+        />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           label="Remove checklist"

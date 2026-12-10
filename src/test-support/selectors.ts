@@ -4,10 +4,11 @@
  * any of it.
  */
 
-/** What every id starts with, and the shared stems of the table and checklist ids. */
+/** What every id starts with, and the shared stems of the table, checklist, and lists ids. */
 const RTE = 'radix-rte'
 const RTE_TABLE = `${RTE}-table`
 const RTE_CHECKLIST = `${RTE}-checklist`
+const RTE_LISTS = `${RTE}-lists`
 const FULLSCREEN_DIALOG = `${RTE}-fullscreen-dialog`
 
 export const SELECTORS = {
@@ -42,6 +43,15 @@ export const SELECTORS = {
     // visually-hidden label, whose text would join the item's own.
     CHECKED_ITEM: 'ul[data-type="taskList"] li[data-checked="true"] > div',
     UNCHECKED_ITEM: 'ul[data-type="taskList"] li[data-checked="false"] > div',
+  },
+  /** The lists menu, which stands in for the list buttons when the host collapses them. */
+  LISTS: {
+    MENU_BTN: RTE_LISTS,
+    MENU: `${RTE_LISTS}-menu`,
+    BULLET: `${RTE_LISTS}-bullet`,
+    NUMBERED: `${RTE_LISTS}-numbered`,
+    CHECKLIST: `${RTE_LISTS}-checklist`,
+    REMOVE: `${RTE_LISTS}-remove`,
   },
   TABLE: {
     MENU_BTN: RTE_TABLE,

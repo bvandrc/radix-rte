@@ -1,0 +1,27 @@
+/*
+ * Thin scrollbars in the theme's border color, like shadcn's ScrollArea.
+ *
+ * Here rather than in dev-shared's stylesheet, since the tests load that one
+ * and a scrollbar's width changes what they measure.
+ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Safari, which doesn't take scrollbar-color yet */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--border);
+  }
+}
