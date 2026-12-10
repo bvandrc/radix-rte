@@ -21,7 +21,6 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
 | --- | --- |
 | `pnpm run build` | Build `dist/` with tsdown: unbundled ESM plus `.d.mts` types |
 | `pnpm run dev` | Serve `playground/` on Vite, with the editor from `src/` |
-| `pnpm run dev:dist` | Build, then serve `playground/` with the editor from `dist/`, as a host gets it |
 | `pnpm run format` | Biome format — **run before every commit** |
 | `pnpm run lint` | Biome lint and format check |
 | `pnpm run ts:check` | TypeScript check, `dev-shared/` and `playground/` included |
@@ -55,5 +54,5 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - Their classes do nothing in the tests, which don't compile Tailwind.
   - tsdown checks the types of everything `tsconfig.json` includes, `dev-shared/` too, so its exports need types TypeScript can name. Where an inferred one can't be named, as with the parts' Radix props, give it an explicit type.
 - **The playground is a page for trying features by hand**: `playground/` renders editors with the `dev-shared/` parts. It never ships.
-  - It imports the editor by its package name. Vite points that at `src/` or `dist/`, and the root `tsconfig.json`'s `paths` point TypeScript at `src/`.
+  - It imports the editor by its package name. The root `tsconfig.json`'s `paths` point it at `src/`, for Vite and TypeScript both.
 - **pnpm, pinned**: `packageManager` in `package.json` pins the version, which `corepack enable` (or CI's `pnpm/action-setup`) picks up. Install with `pnpm install`; npm and `package-lock.json` aren't used.
