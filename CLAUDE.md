@@ -24,7 +24,7 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
 | `pnpm run dev:dist` | Build, then serve `playground/` with the editor from `dist/`, as a host gets it |
 | `pnpm run format` | Biome format — **run before every commit** |
 | `pnpm run lint` | Biome lint and format check |
-| `pnpm run ts:check` | TypeScript check, playground included |
+| `pnpm run ts:check` | TypeScript check, `shared/` and `playground/` included |
 | `pnpm run test` | Vitest unit tests (single run) |
 | `pnpm run check` | `ts:check` + `lint`; `prepublishOnly` runs it, then `test` and `build` |
 
@@ -46,14 +46,14 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - Declared once in `tsconfig.json`. Vitest reads it through `resolve.tsconfigPaths`, and tsdown rewrites it to relative paths in `dist/`, so consumers never see it.
 - **Unit tests run in real Chromium**: Vitest's browser mode, through Playwright, not happy-dom or jsdom. An editor is selections and typing, which those only approximate: ProseMirror 1.43 broke the table and full-screen tests under happy-dom while Chromium passed them.
   - Install the browser once with `pnpm exec playwright install chromium`. CI installs it in each job that runs the tests, the release job included, since `prepublishOnly` runs them.
-  - CI runs them on React 18 too, the oldest the peer range takes. So the playground's parts, which the tests render with, forward their refs, as a React 18 host's must.
+  - CI runs them on React 18 too, the oldest the peer range takes. So the parts in `shared/`, which the tests render with, forward their refs, as a React 18 host's must.
   - Each test file gets a page of its own, but its cases share it. `vitest.setup.ts` clears the DOM, `localStorage`, and fake timers after every case, and `vitest.config.ts` restores spies and stubbed globals before each.
   - A module's own state is the test's to undo.
   - A spy made once for a whole `describe` is restored before its first case, so make it in each case or a `beforeEach`.
   - The page is Vitest's default viewport, 414px wide, which is below Tailwind's `md`. A case about mobile or desktop sets it with `mockMobile` from `@bvandrc/react-toolkit/test-support` rather than relying on the width.
-- **The playground is a host**: `playground/` uses the editor the way a shadcn app does, to try features by hand. It never ships.
-  - Its parts, in `rte-components.tsx`, are the only ones: the unit tests import them through `@playground/*`. Other than those tests, `src/` never imports from it.
+- **`shared/` is a stand-in host**: a shadcn app's parts for the editor (`rte-components.tsx`) and its stylesheet, with the shadcn theme. The unit tests and the playground both render the editor with them, through `@shared/*`. Nothing in it ships, and `src/` imports from it only in tests.
   - Their classes do nothing in the tests, which don't compile Tailwind.
+  - tsdown checks the types of everything `tsconfig.json` includes, `shared/` too, so its exports need types TypeScript can name. Where an inferred one can't be named, as with the parts' Radix props, give it an explicit type.
+- **The playground is a page for trying features by hand**: `playground/` renders editors with the `shared/` parts. It never ships.
   - It imports the editor by its package name. Vite points that at `src/` or `dist/`, and the root `tsconfig.json`'s `paths` point TypeScript at `src/`.
-  - tsdown checks the types of everything `tsconfig.json` includes, the playground too, so its exports need types TypeScript can name. Where an inferred one can't be named, as with the parts' Radix props, give it an explicit type.
 - **pnpm, pinned**: `packageManager` in `package.json` pins the version, which `corepack enable` (or CI's `pnpm/action-setup`) picks up. Install with `pnpm install`; npm and `package-lock.json` aren't used.

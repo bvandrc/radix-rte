@@ -3,12 +3,12 @@ import {
   RichTextEditor,
   RteNoFullscreen,
 } from '@bvandrc/radix-rich-text-editor'
+import { Button } from '@shared/components/Button'
+import { RTE_COMPONENTS, renderConfirmDialog } from '@shared/rte-components'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import { useDarkMode } from 'usehooks-ts'
 
-import { Button } from './components/Button'
 import { Demo } from './components/Demo'
-import { RTE_COMPONENTS, renderConfirmDialog } from './rte-components'
 import { BASIC_HTML, EVERY_FEATURE_HTML, LONG_HTML } from './sample-content'
 
 /** Stands in for a save to a server, so the full-screen Save button can be tried. */

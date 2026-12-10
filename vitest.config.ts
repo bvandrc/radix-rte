@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   // Resolves the `@/*` alias from `tsconfig.json`, so it's declared only there.
   resolve: { tsconfigPaths: true },
-  // The playground's parts, which the tests render with, import it. Found only
+  // The shared parts, which the tests render with, import it. Found only
   // mid-run, it makes Vite reload the page, which fails every test file.
   optimizeDeps: { include: ['class-variance-authority'] },
   test: {
