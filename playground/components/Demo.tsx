@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Button } from '@shared/components/Button'
+import { Button } from '@dev-shared/components/Button'
 
 export type DemoProps = {
   title: string

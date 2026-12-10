@@ -2,7 +2,7 @@
  * @fileoverview The render helper the editor's tests share.
  */
 
-import { RTE_COMPONENTS } from '@shared/rte-components'
+import { RTE_COMPONENTS } from '@dev-shared/rte-components'
 import { render } from '@testing-library/react'
 import type { DistributedOmit } from 'type-fest'
 import type { Mock } from 'vitest'

@@ -9,6 +9,28 @@
   },
   "overrides": [
     {
+      // `dev-shared/` is a stand-in host for the tests and the playground, so
+      // nothing that ships may import it.
+      "includes": ["src/**", "!src/**/__tests__/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@dev-shared/**", "**/dev-shared/**"],
+                    "message": "dev-shared/ is for tests and the playground; nothing that ships may import it."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       // A unit test is named for the module it covers (`conventions/ts-unit-testing.md`),
       // so a component's test file carries that component's PascalCase name.
       "includes": ["**/__tests__/**/*.tsx"],

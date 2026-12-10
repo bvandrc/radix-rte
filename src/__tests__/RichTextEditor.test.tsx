@@ -8,7 +8,7 @@ import {
   RTE_BASE_COMPONENTS,
   RTE_COMPONENTS,
   renderConfirmDialog,
-} from '@shared/rte-components'
+} from '@dev-shared/rte-components'
 
 import type { RteFeature } from '@/lib/features'
 import { SELECTORS } from '@/test-support/selectors'

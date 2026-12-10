@@ -5,9 +5,9 @@ import {
 import { screen, waitFor } from '@testing-library/react'
 import { page } from 'vitest/browser'
 
-// The shared host stylesheet, compiled, so the host's dialog classes and the
+// The `dev-shared/` host stylesheet, compiled, so the host's dialog classes and the
 // editor's own take effect, as they do in an app.
-import '@shared/styles.css'
+import '@dev-shared/styles.css'
 
 import { SELECTORS } from '@/test-support/selectors'
 import { renderEditor } from './__helpers__'
