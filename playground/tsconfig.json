@@ -1,6 +1,0 @@
-// Its own config, so tsdown, which reads the root one, never emits types for
-// the playground's page. Its `paths` come from the root.
-{
-  "extends": "../tsconfig.json",
-  "include": ["./**/*"]
-}

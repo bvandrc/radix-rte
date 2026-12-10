@@ -1,5 +1,5 @@
 {
-  "include": ["./src/**/*", "./*.ts"],
+  "include": ["./src/**/*", "./playground/**/*", "./*.ts"],
   "compilerOptions": {
     "noEmit": true,
     "module": "ESNext",
