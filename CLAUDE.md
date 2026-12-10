@@ -51,7 +51,7 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - A module's own state is the test's to undo.
   - A spy made once for a whole `describe` is restored before its first case, so make it in each case or a `beforeEach`.
   - The page is Vitest's default viewport, 414px wide, which is below Tailwind's `md`. A case about mobile or desktop sets it with `mockMobile` from `@bvandrc/react-toolkit/test-support` rather than relying on the width.
-- **`shared/` is a stand-in host**: a shadcn app's parts for the editor (`rte-components.tsx`) and its stylesheet, with the shadcn theme. The unit tests and the playground both render the editor with them, through `@shared/*`. Nothing in it ships, and `src/` imports from it only in tests.
+- **`shared/` is a stand-in host**: plain parts for the editor (`rte-components.tsx`), built on Radix as shadcn's are, and a stylesheet with a small shadcn-style theme. Keep them basic: just enough classes to work and look like a host's. The unit tests and the playground both render the editor with them, through `@shared/*`. Nothing in it ships, and `src/` imports from it only in tests.
   - Their classes do nothing in the tests, which don't compile Tailwind.
   - tsdown checks the types of everything `tsconfig.json` includes, `shared/` too, so its exports need types TypeScript can name. Where an inferred one can't be named, as with the parts' Radix props, give it an explicit type.
 - **The playground is a page for trying features by hand**: `playground/` renders editors with the `shared/` parts. It never ships.
