@@ -65,7 +65,7 @@
     "check": "pnpm run ts:check && pnpm run lint",
     "format": "biome check . --fix",
     "lint": "biome check .",
-    "ts:check": "tsc && tsc -p playground",
+    "ts:check": "tsc",
     "__c2": "====================[ Unit Testing ]=============================",
     "test": "vitest run",
     "test:watch": "vitest"

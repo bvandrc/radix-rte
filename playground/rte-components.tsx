@@ -37,8 +37,8 @@ import {
 } from './components/DropdownMenu'
 import { cn } from './lib/cn'
 
-// Typed rather than `satisfies`-checked: the unit tests import these, so
-// tsdown emits their types, and an inferred one names Radix's inner packages.
+// Typed rather than `satisfies`-checked: tsdown checks the types of the whole
+// program, and an inferred type here names Radix's inner packages, which fails.
 
 /** The parts every editor needs, wired up as a shadcn host's would be. */
 export const RTE_BASE_COMPONENTS: RteBaseComponents = {

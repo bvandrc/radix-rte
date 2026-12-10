@@ -24,7 +24,7 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
 | `pnpm run dev:dist` | Build, then serve `playground/` with the editor from `dist/`, as a host gets it |
 | `pnpm run format` | Biome format — **run before every commit** |
 | `pnpm run lint` | Biome lint and format check |
-| `pnpm run ts:check` | TypeScript check, of the package and then the playground |
+| `pnpm run ts:check` | TypeScript check, playground included |
 | `pnpm run test` | Vitest unit tests (single run) |
 | `pnpm run check` | `ts:check` + `lint`; `prepublishOnly` runs it, then `test` and `build` |
 
@@ -55,5 +55,5 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - Its parts, in `rte-components.tsx`, are the only ones: the unit tests import them through `@playground/*`. Other than those tests, `src/` never imports from it.
   - Vitest compiles Tailwind, but their classes take effect only in a test file that imports `@playground/styles.css`, which brings the shadcn theme and Tailwind itself. That's how a case checks what the editor looks like inside a host's parts, like the full-screen dialog's width.
   - It imports the editor by its package name. Vite points that at `src/` or `dist/`, and the root `tsconfig.json`'s `paths` point TypeScript at `src/`.
-  - It has a `tsconfig.json` of its own because tsdown emits types for everything the root config includes. For the same reason, the parts the tests import have explicit types.
+  - tsdown checks the types of everything `tsconfig.json` includes, the playground too, so its exports need types TypeScript can name. Where an inferred one can't be named, as with the parts' Radix props, give it an explicit type.
 - **pnpm, pinned**: `packageManager` in `package.json` pins the version, which `corepack enable` (or CI's `pnpm/action-setup`) picks up. Install with `pnpm install`; npm and `package-lock.json` aren't used.
