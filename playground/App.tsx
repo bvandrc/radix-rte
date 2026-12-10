@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   RichTextEditor,
   RteNoFullscreen,
+  type RteToolbarOptions,
 } from '@bvandrc/radix-rich-text-editor'
 import { Button } from '@dev-shared/components/Button'
 import {
@@ -12,7 +13,17 @@ import { MoonIcon, SunIcon } from 'lucide-react'
 import { useDarkMode } from 'usehooks-ts'
 
 import { Demo } from './components/Demo'
+import { Select } from './components/Select'
 import { BASIC_HTML, EVERY_FEATURE_HTML, LONG_HTML } from './sample-content'
+
+type ListsLayout = NonNullable<RteToolbarOptions['lists']>
+
+/** Every value of the toolbar's `lists` option, the default first. */
+const LISTS_LAYOUTS = [
+  'auto',
+  'buttons',
+  'menu',
+] as const satisfies readonly ListsLayout[]
 
 /** Stands in for a save to a server, so the full-screen Save button can be tried. */
 const fakeSave = () =>
@@ -21,6 +32,7 @@ const fakeSave = () =>
 export const App = () => {
   const { isDarkMode, toggle } = useDarkMode()
   const [isToolbarVisible, setIsToolbarVisible] = useState(false)
+  const [listsLayout, setListsLayout] = useState<ListsLayout>('auto')
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode)
@@ -47,17 +59,28 @@ export const App = () => {
 
       <Demo
         title="Every feature"
-        description={`Full screen with a Save button, and an alert dialog of its own to confirm deleting checked items. Toolbar ${isToolbarVisible ? 'showing' : 'hidden'}.`}
+        description={`Full screen with a Save button, and an alert dialog of its own to confirm deleting checked items. Drag the box's corner to narrow it, to see 'auto' fold the list buttons into a menu. Toolbar ${isToolbarVisible ? 'showing' : 'hidden'}.`}
         initialValue={EVERY_FEATURE_HTML}>
         {(field) => (
-          <RichTextEditor
-            {...field}
-            label="Every feature"
-            components={RTE_COMPONENTS}
-            renderConfirmDialog={renderConfirmDialog}
-            onSave={fakeSave}
-            onToolbarVisibleChange={setIsToolbarVisible}
-          />
+          <div className="space-y-2">
+            <Select
+              label="toolbar.lists"
+              value={listsLayout}
+              options={LISTS_LAYOUTS}
+              onValueChange={setListsLayout}
+            />
+            <div className="min-w-40 resize-x overflow-hidden p-1">
+              <RichTextEditor
+                {...field}
+                label="Every feature"
+                components={RTE_COMPONENTS}
+                renderConfirmDialog={renderConfirmDialog}
+                onSave={fakeSave}
+                onToolbarVisibleChange={setIsToolbarVisible}
+                toolbar={{ lists: listsLayout }}
+              />
+            </div>
+          </div>
         )}
       </Demo>
 
@@ -84,20 +107,6 @@ export const App = () => {
             label="Block features off"
             components={RTE_COMPONENTS}
             features={{ checklist: false, codeBlock: false, table: false }}
-          />
-        )}
-      </Demo>
-
-      <Demo
-        title="Lists in a menu"
-        description="toolbar={{ lists: 'menu' }}: one button for every kind of list, with a checklist's choices too."
-        initialValue={EVERY_FEATURE_HTML}>
-        {(field) => (
-          <RichTextEditor
-            {...field}
-            label="Lists in a menu"
-            components={RTE_COMPONENTS}
-            toolbar={{ lists: 'menu' }}
           />
         )}
       </Demo>
