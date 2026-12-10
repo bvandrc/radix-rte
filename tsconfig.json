@@ -1,5 +1,6 @@
 {
-  "include": ["./src/**/*", "./dev-shared/**/*", "./playground/**/*", "./*.ts"],
+  "include": ["**/*"],
+  "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "noEmit": true,
     "module": "ESNext",
