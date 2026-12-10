@@ -397,8 +397,9 @@ describe('RichTextEditor', () => {
       )
     })
 
-    it('removes items already checked once deleting is chosen', async () => {
+    it('removes items already checked once deleting is chosen and confirmed', async () => {
       const user = userEvent.setup()
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
       const { editor } = renderEditor()
       await insertChecklist(user, editor)
       await user.click(getCheckboxes(editor)[0])
@@ -411,10 +412,40 @@ describe('RichTextEditor', () => {
       expect(editor.querySelector(CHECKLIST.UNCHECKED_ITEM)).toHaveTextContent(
         ITEM_TEXT.TWO
       )
+      expect(confirm).toHaveBeenCalledOnce()
+    })
+
+    it('leaves the list as it was when deleting its checked items is not confirmed', async () => {
+      const user = userEvent.setup()
+      vi.spyOn(window, 'confirm').mockReturnValue(false)
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await user.click(getCheckboxes(editor)[0])
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+      // Still not set to delete, so checking another item keeps it too.
+      await user.click(getCheckboxes(editor)[1])
+
+      expect(editor.querySelectorAll(CHECKLIST.CHECKED_ITEM)).toHaveLength(2)
+    })
+
+    it('does not ask before deleting is chosen in a list with nothing checked', async () => {
+      const user = userEvent.setup()
+      const confirm = vi.spyOn(window, 'confirm')
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+
+      await waitFor(() =>
+        expect(screen.queryByTestId(CHECKLIST.MENU)).not.toBeInTheDocument()
+      )
+      expect(confirm).not.toHaveBeenCalled()
     })
 
     it('removes the whole checklist when deleting is chosen with every item checked', async () => {
       const user = userEvent.setup()
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
       const { editor } = renderEditor()
       await insertChecklist(user, editor)
       await user.click(getCheckboxes(editor)[0])
