@@ -3,42 +3,32 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 
 import { cn } from '../lib/cn'
 
-/** shadcn's dialog, with the parts the editor uses. */
+/** A plain dialog, with the parts the editor uses. */
 export const Dialog = DialogPrimitive.Root
 export const DialogClose = DialogPrimitive.Close
+export const DialogTitle = DialogPrimitive.Title
 
-export type DialogContentProps = React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Content
-> & {
-  overlayClassName?: string
-}
+/** Centered, and capped in width from `sm` up, as shadcn's is, so the editor is tried against a real host's dialog. */
+export const DIALOG_CONTENT_CLASSES =
+  'fixed top-1/2 left-1/2 z-50 w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-lg border bg-background p-6 sm:max-w-lg'
 
-/** Centered over a dimmed overlay, with no close button of its own. */
-export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
-  ({ className, overlayClassName, ...props }, ref) => (
-    <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay
-        className={cn('fixed inset-0 z-50 bg-black/50', overlayClassName)}
-      />
-      <DialogPrimitive.Content
-        ref={ref}
-        className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg sm:max-w-lg',
-          className
-        )}
-        {...props}
-      />
-    </DialogPrimitive.Portal>
-  )
-)
+/** Dims the page behind a dialog. */
+export const DIALOG_OVERLAY_CLASSES = 'fixed inset-0 z-50 bg-black/50'
 
-export const DialogTitle = forwardRef<
-  HTMLHeadingElement,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    className={cn('font-semibold text-lg leading-none', className)}
-    {...props}
-  />
+export const DialogContent = forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    overlayClassName?: string
+  }
+>(({ className, overlayClassName, ...props }, ref) => (
+  <DialogPrimitive.Portal>
+    <DialogPrimitive.Overlay
+      className={cn(DIALOG_OVERLAY_CLASSES, overlayClassName)}
+    />
+    <DialogPrimitive.Content
+      ref={ref}
+      className={cn(DIALOG_CONTENT_CLASSES, className)}
+      {...props}
+    />
+  </DialogPrimitive.Portal>
 ))
