@@ -4,7 +4,10 @@ import {
   RteNoFullscreen,
 } from '@bvandrc/radix-rich-text-editor'
 import { Button } from '@dev-shared/components/Button'
-import { RTE_COMPONENTS, renderConfirmDialog } from '@dev-shared/rte-components'
+import {
+  RTE_COMPONENTS,
+  renderConfirmDialog,
+} from '@dev-shared/components/rte-components'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import { useDarkMode } from 'usehooks-ts'
 
