@@ -1,0 +1,58 @@
+/*
+ * A host's stylesheet, set up as the README tells a host to, with a small
+ * shadcn-style theme for the editor's colors to default to, light and dark.
+ */
+
+@import "tailwindcss";
+@import "@bvandrc/radix-rich-text-editor/styles.css";
+@plugin "@tailwindcss/typography";
+
+/* The parts here, which Tailwind wouldn't otherwise scan when the playground,
+   rooted in its own folder, loads this. */
+@source "./";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The shadcn color names the editor's colors and these parts use. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
