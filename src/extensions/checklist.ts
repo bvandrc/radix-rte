@@ -7,12 +7,8 @@
  */
 
 import { Extension } from '@tiptap/core'
-import {
-  TaskList as Checklist,
-  TaskItem as ChecklistItem,
-} from '@tiptap/extension-list'
+import { TaskList as Checklist } from '@tiptap/extension-list'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
-import { Mapping } from '@tiptap/pm/transform'
 
 const PLUGIN_NAME = 'deleteCheckedItems'
 
@@ -36,13 +32,6 @@ const LEGACY_AUTO_DELETE_ATTR = 'data-auto-delete'
 
 const isWhenChecked = (value: string | null): value is WhenChecked =>
   Object.values<string | null>(WHEN_CHECKED).includes(value)
-
-/**
- * Marks a transaction that loads content from outside the editor, such as a
- * new `value`, whose checked items count as already checked rather than
- * newly so.
- */
-export const LOADED_CONTENT_META = 'radixRteLoadedContent'
 
 /**
  * Adds a per-list `whenChecked` choice, persisted as `data-when-checked` on the
@@ -75,42 +64,16 @@ export const ChecklistWithWhenChecked = Checklist.extend({
 })
 
 /**
- * Deletes each item checked in a checklist set to delete them, and the
+ * Deletes every checked item in a checklist set to delete them, and the
  * checklist itself once its last item goes.
- *
- * Only an item that becomes checked goes. One already checked stays, so a
- * list switched to deleting, or loaded with checked items, keeps them.
  */
 const deleteCheckedItemsPlugin = new Plugin({
   key: new PluginKey(PLUGIN_NAME),
   // An `appendTransaction` (rather than a `ChecklistItem` node view override),
   // so it sees every way a checkbox can get checked.
-  appendTransaction: (transactions, oldState, newState) => {
-    if (
-      !transactions.some((transaction) => transaction.docChanged) ||
-      transactions.some((transaction) =>
-        transaction.getMeta(LOADED_CONTENT_META)
-      )
-    ) {
+  appendTransaction: (transactions, _oldState, newState) => {
+    if (!transactions.some((transaction) => transaction.docChanged)) {
       return null
-    }
-
-    // Where each item that was already checked before these transactions
-    // starts now. Built only once a list set to delete has a checked item.
-    let wasCheckedCache: Set<number> | undefined
-    const getWasChecked = () => {
-      if (wasCheckedCache) return wasCheckedCache
-      const mapping = new Mapping()
-      for (const transaction of transactions) {
-        mapping.appendMapping(transaction.mapping)
-      }
-      wasCheckedCache = new Set()
-      oldState.doc.descendants((node, pos) => {
-        if (node.type.name === ChecklistItem.name && node.attrs.checked) {
-          wasCheckedCache?.add(mapping.map(pos))
-        }
-      })
-      return wasCheckedCache
     }
 
     const ranges: { from: number; to: number }[] = []
@@ -128,15 +91,16 @@ const deleteCheckedItemsPlugin = new Plugin({
       node.forEach((item, offset) => {
         // `+ 1` steps inside the list's opening token.
         const from = pos + 1 + offset
-        if (item.attrs.checked && !getWasChecked().has(from)) {
+        if (item.attrs.checked) {
           itemRanges.push({ from, to: from + item.nodeSize })
         }
       })
       if (itemRanges.length < node.childCount) {
         ranges.push(...itemRanges)
       } else {
-        // Every item is going: drop the whole list rather than leave one with
-        // no items, which the schema (`taskItem+`) doesn't allow.
+        // Every item is going: drop the whole list. Deleting the items one by
+        // one would leave it empty, which the schema (`taskItem+`) refills
+        // with a blank item.
         ranges.push({ from: pos, to: pos + node.nodeSize })
       }
     })
@@ -152,8 +116,7 @@ const deleteCheckedItemsPlugin = new Plugin({
 /**
  * Removes a checklist item as soon as it's checked, for any checklist set to
  * delete them — however it got checked: clicking it, the `[x]` input rule, or
- * a keyboard shortcut. Items already checked when a list is switched to
- * deleting, or loaded, stay.
+ * a keyboard shortcut.
  */
 export const DeleteCheckedItems = Extension.create({
   name: PLUGIN_NAME,

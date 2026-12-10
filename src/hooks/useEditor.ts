@@ -15,7 +15,6 @@ import type { SetRequired } from 'type-fest'
 import {
   ChecklistWithWhenChecked,
   DeleteCheckedItems,
-  LOADED_CONTENT_META,
 } from '@/extensions/checklist'
 import { PasteHtmlSource } from '@/extensions/paste-html-source'
 import { TableCutPaste } from '@/extensions/table-cut-paste'
@@ -133,12 +132,7 @@ export const useEditor = ({
     const next = toEditorContent(value)
     const current = isEditorEmpty(editor) ? '' : editor.getHTML()
     if (next !== current) {
-      editor
-        .chain()
-        // So a checklist set to delete checked items keeps the ones it loads.
-        .setMeta(LOADED_CONTENT_META, true)
-        .setContent(next, { emitUpdate: false })
-        .run()
+      editor.commands.setContent(next, { emitUpdate: false })
     }
   }, [editor, value])
 
