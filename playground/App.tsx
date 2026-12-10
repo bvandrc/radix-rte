@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   RichTextEditor,
   RteNoFullscreen,
@@ -13,6 +13,7 @@ import { MoonIcon, SunIcon } from 'lucide-react'
 import { useDarkMode } from 'usehooks-ts'
 
 import { Demo } from './components/Demo'
+import { Select } from './components/Select'
 import { BASIC_HTML, EVERY_FEATURE_HTML, LONG_HTML } from './sample-content'
 
 type ListsLayout = NonNullable<RteToolbarOptions['lists']>
@@ -32,7 +33,6 @@ export const App = () => {
   const { isDarkMode, toggle } = useDarkMode()
   const [isToolbarVisible, setIsToolbarVisible] = useState(false)
   const [listsLayout, setListsLayout] = useState<ListsLayout>('auto')
-  const listsSelectId = useId()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode)
@@ -63,25 +63,12 @@ export const App = () => {
         initialValue={EVERY_FEATURE_HTML}>
         {(field) => (
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm">
-              <label htmlFor={listsSelectId}>toolbar.lists</label>
-              <select
-                id={listsSelectId}
-                value={listsLayout}
-                onChange={(e) => {
-                  const layout = LISTS_LAYOUTS.find(
-                    (value) => value === e.target.value
-                  )
-                  if (layout) setListsLayout(layout)
-                }}
-                className="rounded-md border bg-background px-2 py-1">
-                {LISTS_LAYOUTS.map((layout) => (
-                  <option key={layout} value={layout}>
-                    {layout}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="toolbar.lists"
+              value={listsLayout}
+              options={LISTS_LAYOUTS}
+              onValueChange={setListsLayout}
+            />
             <div className="min-w-40 resize-x overflow-hidden p-1">
               <RichTextEditor
                 {...field}
