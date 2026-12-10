@@ -1,6 +1,7 @@
 /** @fileoverview The rich text editor's formatting toolbar. */
 
 import { Fragment, useEffect, useRef } from 'react'
+import { useCollapseToFit } from '@bvandrc/react-toolkit'
 import type { ChainedCommands } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { mapValues } from 'es-toolkit'
@@ -13,7 +14,6 @@ import {
 } from 'lucide-react'
 import type { MultidimensionalReadonlyArray } from 'type-fest'
 
-import { useCollapseToFit } from '@/hooks/useCollapseToFit'
 import { MARK, NODE } from '@/lib/constants'
 import type { RteFeature, RteFeaturesResolved } from '@/lib/features'
 import { isListFeature, LIST_FEATURES, LISTS } from '@/lib/lists'
@@ -181,10 +181,10 @@ export const Toolbar = ({
   const listsOn = LIST_FEATURES.filter((feature) => features[feature])
   // A menu of one would only add a tap.
   const canCollapseLists = listsOn.length > 1
-  const doesNotFit = useCollapseToFit(
-    buttonsRowRef,
-    canCollapseLists && listsLayout === 'auto'
-  )
+  const doesNotFit = useCollapseToFit({
+    rowRef: buttonsRowRef,
+    isEnabled: canCollapseLists && listsLayout === 'auto',
+  })
   const showListsMenu =
     canCollapseLists && (listsLayout === 'menu' || doesNotFit)
 
