@@ -32,6 +32,18 @@
 }
 
 [data-slot="radix-rte-content"] {
+  /* The typography plugin's colors for what the editor renders, taken from the
+     theme rather than its own fixed grays, so the text follows the app's light
+     and dark modes. */
+  --tw-prose-body: var(--color-radix-rte-foreground);
+  --tw-prose-bold: var(--color-radix-rte-foreground);
+  --tw-prose-links: var(--color-radix-rte-foreground);
+  --tw-prose-code: var(--color-radix-rte-foreground);
+  --tw-prose-pre-code: var(--color-radix-rte-foreground);
+  --tw-prose-pre-bg: var(--color-radix-rte-secondary);
+  --tw-prose-bullets: var(--color-radix-rte-muted-foreground);
+  --tw-prose-counters: var(--color-radix-rte-muted-foreground);
+
   /* Placeholder text */
   & p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
