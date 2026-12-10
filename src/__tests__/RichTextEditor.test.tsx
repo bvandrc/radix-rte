@@ -397,6 +397,45 @@ describe('RichTextEditor', () => {
       )
     })
 
+    it('keeps items already checked when deleting is chosen, deleting only those checked after', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await user.click(getCheckboxes(editor)[0])
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+      await user.click(getCheckboxes(editor)[1])
+
+      await waitFor(() =>
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
+      )
+      expect(editor.querySelector(CHECKLIST.CHECKED_ITEM)).toHaveTextContent(
+        ITEM_TEXT.ONE
+      )
+    })
+
+    it('keeps the checked items a deleting list was loaded with through other edits', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor({
+        value: `<ul data-type="taskList" data-when-checked="delete">
+          <li data-type="taskItem" data-checked="true"><p>${ITEM_TEXT.ONE}</p></li>
+          <li data-type="taskItem" data-checked="false"><p>${ITEM_TEXT.TWO}</p></li>
+        </ul>`,
+      })
+
+      await user.click(editor.querySelectorAll(CHECKLIST.UNCHECKED_ITEM)[0])
+      await user.keyboard('!')
+
+      await waitFor(() =>
+        expect(
+          editor.querySelector(CHECKLIST.UNCHECKED_ITEM)
+        ).toHaveTextContent(`${ITEM_TEXT.TWO}!`)
+      )
+      expect(editor.querySelector(CHECKLIST.CHECKED_ITEM)).toHaveTextContent(
+        ITEM_TEXT.ONE
+      )
+    })
+
     it('deletes checked items in a list saved with the old auto-delete flag', async () => {
       const user = userEvent.setup()
       const { editor } = renderEditor({
