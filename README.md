@@ -50,7 +50,7 @@ The editor doesn't draw its frame, toolbar menus, or full-screen dialog itself. 
 | Part | Stands for |
 | --- | --- |
 | `Field` | The frame around the toolbar and text: a `div` that draws the border, background, and focus ring. |
-| `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator` | Radix's `DropdownMenu` parts, for the toolbar's checklist and table menus. |
+| `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator` | Radix's `DropdownMenu` parts, for the toolbar's checklist, lists, and table menus. |
 | `Dialog`, `DialogContent`, `DialogTitle`, `DialogClose` | Radix's `Dialog` parts, for the full-screen dialog. |
 | `Button` | The full-screen dialog's Save and close buttons, in shadcn's `variant` and `size` names. |
 
@@ -72,6 +72,10 @@ Every formatting feature is on by default. Turn one off with `features`, like `f
 `bold`, `italic`, `strike`, `bulletList`, `orderedList`, `checklist`, `codeBlock`, and `table`.
 
 Setting a checklist that already has checked items to delete them asks first. Pass `renderConfirmDialog` to ask with the host's own dialog, like shadcn's `AlertDialog`; without it, the editor uses the browser's `confirm`. In a sandboxed iframe, that needs `allow-modals`, or `confirm` returns false without asking and that switch never goes through.
+
+### Toolbar
+
+`toolbar={{ lists: 'menu' }}` puts the bullet list, numbered list, and checklist buttons into one menu. The default is `'buttons'`, one for each.
 
 ## Theming
 

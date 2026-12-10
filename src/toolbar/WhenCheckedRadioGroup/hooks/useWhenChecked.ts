@@ -1,5 +1,5 @@
 /**
- * @fileoverview The checklist menu's choice of what checking an item does.
+ * @fileoverview The selected checklist's choice of what checking an item does.
  */
 
 import { findParentNode } from '@tiptap/core'
@@ -15,7 +15,7 @@ import {
 } from '@/extensions/checklist'
 import type { RteAskConfirm } from '@/hooks/useConfirmDialog'
 
-/** The checklists the menu's choice applies to: those the selection is in. */
+/** The checklists the choice applies to: those the selection is in. */
 const getSelectedChecklists = (editor: Editor) => {
   const { selection, doc } = editor.state
   const isChecklist = (node: ProseMirrorNode) =>

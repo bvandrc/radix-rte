@@ -19,7 +19,11 @@ import {
 import { cn } from './lib/cn'
 import type { RteBaseComponents } from './lib/components'
 import type { RteFeaturesArg } from './lib/features'
-import { Toolbar, type ToolbarProps } from './toolbar/Toolbar'
+import {
+  type RteToolbarOptions,
+  Toolbar,
+  type ToolbarProps,
+} from './toolbar/Toolbar'
 
 /** The props every variant of the editor takes, whatever its `components`. */
 export type RteCommonProps = {
@@ -45,6 +49,8 @@ export type RteCommonProps = {
    * Read once, when the editor is created.
    */
   features?: RteFeaturesArg
+  /** How the toolbar lays out its controls, like putting the list buttons in a menu. */
+  toolbar?: RteToolbarOptions
 } & EditorFieldProps &
   ToolbarVisibilityProps &
   ConfirmDialogProps
@@ -85,6 +91,7 @@ export const RteCore = ({
   contentClassName,
   'data-testid': dataTestId,
   features: featureOverrides,
+  toolbar: toolbarOptions,
   toolbarPinnedRight,
   fullscreenRef,
   renderContent,
@@ -142,6 +149,7 @@ export const RteCore = ({
             isOpen={showToolbar}
             features={features}
             pinned={toolbarPinnedRight}
+            options={toolbarOptions}
           />
         </div>
       )}
