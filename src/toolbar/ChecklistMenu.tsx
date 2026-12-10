@@ -6,7 +6,9 @@
 
 import { useRef } from 'react'
 import { useTouchKeepsFocus } from '@bvandrc/react-toolkit'
-import { useEditorState } from '@tiptap/react'
+import { findParentNode } from '@tiptap/core'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { type Editor, useEditorState } from '@tiptap/react'
 import { ListTodo, Trash2 } from 'lucide-react'
 
 import {
@@ -43,13 +45,52 @@ const WHEN_CHECKED_OPTIONS = [
   testId: string
 }[]
 
+/** The checklists the menu's choice applies to: those the selection is in. */
+const getSelectedChecklists = (editor: Editor) => {
+  const { selection, doc } = editor.state
+  const isChecklist = (node: ProseMirrorNode) =>
+    node.type.name === ChecklistWithWhenChecked.name
+  const checklists = new Set<ProseMirrorNode>()
+  // The innermost one around the cursor, and with a range selected, every one
+  // starting inside it, as `updateAttributes` picks them.
+  const closest = findParentNode(isChecklist)(selection)
+  if (closest) checklists.add(closest.node)
+  if (!selection.empty) {
+    doc.nodesBetween(selection.from, selection.to, (node, pos) => {
+      if (pos >= selection.from && isChecklist(node)) checklists.add(node)
+    })
+  }
+  return checklists
+}
+
+/**
+ * Whether to go ahead with setting the selected checklists to delete checked
+ * items, which removes those already checked at once.
+ *
+ * Asks with the browser's own `confirm` only when there are some to remove.
+ */
+const getShouldSwitchToDelete = (editor: Editor) => {
+  let checkedCount = 0
+  for (const checklist of getSelectedChecklists(editor)) {
+    checklist.forEach((item) => {
+      if (item.attrs.checked) checkedCount++
+    })
+  }
+  if (checkedCount === 0) return true
+  const items = checkedCount === 1 ? 'item' : `${checkedCount} items`
+  return window.confirm(
+    `Delete items when checked? This also deletes the checked ${items} now.`
+  )
+}
+
 /**
  * The toolbar's checklist button, and the menu it opens inside a checklist.
  *
  * Outside a checklist, tapping it inserts one. Inside one, tapping it opens a
  * menu — same interaction as `TableMenu` — with what checking an item does
  * (strike it through, leave it, or delete it) and a way to remove the
- * checklist.
+ * checklist. Choosing to delete, in a list that already has checked items,
+ * asks first with the browser's `confirm`, since it removes them at once.
  */
 export const ChecklistMenu = ({
   editor,
@@ -128,6 +169,12 @@ export const ChecklistMenu = ({
             // Radix reports the current choice when it's picked again; updating
             // the list anyway would add a step that changes nothing to undo.
             if (value === whenChecked) return
+            if (
+              value === WHEN_CHECKED.DELETE &&
+              !getShouldSwitchToDelete(editor)
+            ) {
+              return
+            }
             chain()
               .updateAttributes(ChecklistWithWhenChecked.name, {
                 whenChecked: value,
