@@ -1,6 +1,6 @@
 /**
  * @fileoverview Whether the rich text editor's toolbar is showing: while the
- * field has focus, and always in full screen.
+ * field has focus, and always in full screen, so long as it has one.
  */
 
 import { useEffect, useState } from 'react'
@@ -24,14 +24,17 @@ export type ToolbarVisibilityProps = {
  */
 export const useToolbarVisibility = ({
   containerRef,
+  hasToolbar,
   isFullscreen,
   onToolbarVisibleChange,
 }: {
   containerRef: React.RefObject<HTMLDivElement | null>
+  /** Whether the field has a toolbar at all. Without one, it never shows. */
+  hasToolbar: boolean
   isFullscreen: boolean
 } & ToolbarVisibilityProps) => {
   const [isToolbarOpen, setIsToolbarOpen] = useState(false)
-  const showToolbar = isToolbarOpen || isFullscreen
+  const showToolbar = hasToolbar && (isToolbarOpen || isFullscreen)
 
   useEffect(() => {
     onToolbarVisibleChange?.(showToolbar)

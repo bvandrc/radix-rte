@@ -1,8 +1,10 @@
 /*
  * @bvandrc/radix-rich-text-editor's styles. Import it into the app's Tailwind
- * v4 stylesheet, after Tailwind itself:
+ * v4 stylesheet, after Tailwind itself, with `@tailwindcss/typography` loaded
+ * for the content's `prose` classes:
  *
  *   @import "tailwindcss";
+ *   @plugin "@tailwindcss/typography";
  *   @import "@bvandrc/radix-rich-text-editor/styles.css";
  *
  * The editor's colors are its own `--color-radix-rte-*` theme colors below,
@@ -60,11 +62,16 @@
       & > div {
         flex: 1;
       }
+    }
 
-      &[data-checked="true"] > div {
-        text-decoration: line-through;
-        color: var(--color-radix-rte-muted-foreground);
-      }
+    /* Only the list's own items, and none of a checklist nested in one, so a
+       nested list's own choice holds. */
+    &:not([data-when-checked])
+      > li[data-checked="true"]
+      > div
+      > :not(ul[data-type="taskList"]) {
+      text-decoration: line-through;
+      color: var(--color-radix-rte-muted-foreground);
     }
   }
 

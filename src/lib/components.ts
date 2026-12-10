@@ -32,11 +32,18 @@ export type RteMenuComponents = {
       variant?: 'default' | 'destructive'
     }
   >
-  DropdownMenuCheckboxItem: ComponentLike<typeof DropdownMenu.CheckboxItem>
+  DropdownMenuRadioGroup: ComponentLike<typeof DropdownMenu.RadioGroup>
+  DropdownMenuRadioItem: ComponentLike<typeof DropdownMenu.RadioItem>
   DropdownMenuSeparator: ComponentLike<typeof DropdownMenu.Separator>
 }
 
-/** The parts every editor needs: its frame, and the parts its toolbar menus render with. */
+/**
+ * The parts every editor needs: its frame, and the parts its toolbar menus render with.
+ *
+ * On React 18, `Field`, `DropdownMenuTrigger`, and `DropdownMenuContent` must
+ * forward their `ref` with `forwardRef`, as Radix's and shadcn's do: React 18
+ * drops it otherwise, and the toolbar and its menus stop working.
+ */
 export type RteBaseComponents = {
   /** The frame the editor's toolbar and text sit in, drawing its border, background, and focus ring. */
   Field: ComponentLike<'div'>
@@ -45,7 +52,9 @@ export type RteBaseComponents = {
 /**
  * The parts the full-screen dialog renders with.
  *
- * Needed unless the editor's `allowFullscreen` is `false`.
+ * Needed unless the editor's `allowFullscreen` is `false`. On React 18,
+ * `DialogContent` and `Button` must forward their `ref` with `forwardRef`, as
+ * Radix's and shadcn's do: React 18 drops it otherwise.
  */
 export type RteFullscreenComponents = {
   Dialog: ComponentLike<typeof Dialog.Root>

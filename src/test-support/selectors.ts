@@ -11,6 +11,7 @@ const RTE_CHECKLIST = `${RTE}-checklist`
 const FULLSCREEN_DIALOG = `${RTE}-fullscreen-dialog`
 
 export const SELECTORS = {
+  TOOLBAR: `${RTE}-toolbar`,
   BOLD_BTN: `${RTE}-bold`,
   ITALIC_BTN: `${RTE}-italic`,
   STRIKETHROUGH_BTN: `${RTE}-strikethrough`,
@@ -28,8 +29,13 @@ export const SELECTORS = {
   CHECKLIST: {
     TOGGLE_BTN: RTE_CHECKLIST,
     MENU: `${RTE_CHECKLIST}-menu`,
+    STRIKE_CHECKED: `${RTE_CHECKLIST}-strike-checked`,
+    KEEP_CHECKED: `${RTE_CHECKLIST}-keep-checked`,
     AUTO_DELETE: `${RTE_CHECKLIST}-auto-delete`,
     REMOVE: `${RTE_CHECKLIST}-remove`,
+    LIST: 'ul[data-type="taskList"]',
+    ITEM: 'ul[data-type="taskList"] li',
+    CHECKBOX: 'ul[data-type="taskList"] input[type="checkbox"]',
     // In the live editor DOM, task items carry `data-checked` but only get
     // `data-type="taskItem"` in serialized HTML — select via the list parent.
     // The item's content `div`, not the `li`: the `li` also holds the checkbox's

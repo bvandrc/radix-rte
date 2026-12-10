@@ -121,7 +121,11 @@ const getShownGroups = (features: RteFeaturesResolved) =>
 
 export type ToolbarProps = Pick<
   ToolbarMenuProps,
-  'editor' | 'containerRef' | 'onToolbarOpenChange' | 'components'
+  | 'editor'
+  | 'containerRef'
+  | 'onToolbarOpenChange'
+  | 'components'
+  | 'askConfirm'
 > & {
   /** Whether the collapsible wrapper around this toolbar is currently shown. */
   isOpen: boolean
@@ -140,6 +144,7 @@ export const Toolbar = ({
   containerRef,
   onToolbarOpenChange,
   components,
+  askConfirm,
   isOpen,
   features,
   pinned,
@@ -182,6 +187,7 @@ export const Toolbar = ({
     containerRef,
     onToolbarOpenChange,
     components,
+    askConfirm,
   } satisfies ToolbarMenuProps
 
   const renderButton = (feature: RteFeature) => {
@@ -203,7 +209,9 @@ export const Toolbar = ({
   }
 
   return (
-    <div className="flex border-b border-radix-rte-divider">
+    <div
+      data-testid="radix-rte-toolbar"
+      className="flex border-b border-radix-rte-divider">
       {/* The formatting controls scroll rather than wrap: at mobile button
           sizes they're wider than a phone, and a second row would push the
           text itself off-screen. */}

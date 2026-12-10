@@ -2,6 +2,7 @@
  * @fileoverview The parts and render helper the editor's tests share.
  */
 
+import { forwardRef } from 'react'
 import { render } from '@testing-library/react'
 import { Dialog, DropdownMenu } from 'radix-ui'
 import type { DistributedOmit } from 'type-fest'
@@ -19,16 +20,23 @@ type EditorProps = DistributedOmit<RteFullscreenAllowedProps, 'components'>
 
 // Radix's own parts, unstyled, the way a host with no design system of its
 // own could pass them. The menus and the dialog are portalled, as a host's
-// usually are.
+// usually are. Each part the editor hands a ref to forwards it, as React 18
+// needs.
 export const BASE_COMPONENTS = {
-  Field: (props) => <div {...props} />, // Radix has no field; a bare `div`.
+  // Radix has no field; a bare `div`.
+  Field: forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
+    (props, ref) => <div ref={ref} {...props} />
+  ),
   DropdownMenu: DropdownMenu.Root,
   DropdownMenuTrigger: DropdownMenu.Trigger,
-  DropdownMenuContent: (props) => (
+  DropdownMenuContent: forwardRef<
+    HTMLDivElement,
+    React.ComponentPropsWithoutRef<typeof DropdownMenu.Content>
+  >((props, ref) => (
     <DropdownMenu.Portal>
-      <DropdownMenu.Content {...props} />
+      <DropdownMenu.Content ref={ref} {...props} />
     </DropdownMenu.Portal>
-  ),
+  )),
   // Radix's item takes neither a `label` nor an `icon`, so they become its
   // children here.
   DropdownMenuItem: ({ label, icon: IconComponent, variant: _, ...props }) => (
@@ -37,24 +45,36 @@ export const BASE_COMPONENTS = {
       {label}
     </DropdownMenu.Item>
   ),
-  DropdownMenuCheckboxItem: DropdownMenu.CheckboxItem,
+  DropdownMenuRadioGroup: DropdownMenu.RadioGroup,
+  DropdownMenuRadioItem: DropdownMenu.RadioItem,
   DropdownMenuSeparator: DropdownMenu.Separator,
 } satisfies RteBaseComponents
 
 export const FULLSCREEN_COMPONENTS = {
   Dialog: Dialog.Root,
-  DialogContent: ({ overlayClassName, ...props }) => (
+  DialogContent: forwardRef<
+    HTMLDivElement,
+    React.ComponentPropsWithoutRef<typeof Dialog.Content> & {
+      overlayClassName?: string
+    }
+  >(({ overlayClassName, ...props }, ref) => (
     <Dialog.Portal>
       <Dialog.Overlay className={overlayClassName} />
-      <Dialog.Content {...props} />
+      <Dialog.Content ref={ref} {...props} />
     </Dialog.Portal>
-  ),
+  )),
   DialogTitle: Dialog.Title,
   DialogClose: Dialog.Close,
   // Radix has no button; a bare one, leaving out the styling props.
-  Button: ({ variant: _variant, size: _size, ...props }) => (
-    <button {...props} />
-  ),
+  Button: forwardRef<
+    HTMLButtonElement,
+    React.ComponentPropsWithoutRef<'button'> & {
+      variant?: 'outline' | 'ghost'
+      size?: 'sm' | 'icon'
+    }
+  >(({ variant: _variant, size: _size, ...props }, ref) => (
+    <button ref={ref} {...props} />
+  )),
 } satisfies RteFullscreenComponents
 
 /** Every part, for an editor with full screen allowed. */
@@ -65,11 +85,20 @@ export const ALL_COMPONENTS = { ...BASE_COMPONENTS, ...FULLSCREEN_COMPONENTS }
  * element.
  *
  * `before` and `after` render beside it, for a case that needs something else
- * on the page; `rerenderEditor` renders it again with new props.
+ * on the page, and `wrapper` around it, for one that needs it inside something;
+ * `rerenderEditor` renders it again with new props.
  */
 export const renderEditor = (
   props: Partial<EditorProps> = {},
-  { before, after }: { before?: React.ReactNode; after?: React.ReactNode } = {}
+  {
+    before,
+    after,
+    wrapper,
+  }: {
+    before?: React.ReactNode
+    after?: React.ReactNode
+    wrapper?: React.JSXElementConstructor<{ children: React.ReactNode }>
+  } = {}
 ): {
   editor: HTMLElement
   onChange: Mock<EditorProps['onChange']>
@@ -88,7 +117,7 @@ export const renderEditor = (
       {after}
     </>
   )
-  const { rerender } = render(buildTree(props))
+  const { rerender } = render(buildTree(props), { wrapper })
   const editor = document.querySelector<HTMLElement>('[contenteditable="true"]')
   if (!editor) throw new Error('editor never rendered')
   return {

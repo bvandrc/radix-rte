@@ -1,13 +1,18 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay } from 'es-toolkit'
+import { AlertDialog } from 'radix-ui'
 
+import '@/styles.css'
+
+import type { RteConfirmDialogProps } from '@/hooks/useConfirmDialog'
 import type { RteFeature } from '@/lib/features'
 import { SELECTORS } from '@/test-support/selectors'
 import { RichTextEditor } from '../RichTextEditor'
 import { ALL_COMPONENTS, BASE_COMPONENTS, renderEditor } from './__helpers__'
 
 const {
+  TOOLBAR,
   BOLD_BTN,
   ITALIC_BTN,
   STRIKETHROUGH_BTN,
@@ -21,6 +26,7 @@ const {
   FULLSCREEN_BTN,
   FULLSCREEN_CLOSE_BTN,
   FULLSCREEN_DIALOG,
+  FULLSCREEN_EDITOR,
 } = SELECTORS
 
 const ITEM_TEXT = {
@@ -95,6 +101,17 @@ const FEATURE_CASES = [
   html: string
   selector: string
 }[]
+
+const ALL_FEATURES_OFF = {
+  bold: false,
+  italic: false,
+  strike: false,
+  bulletList: false,
+  orderedList: false,
+  checklist: false,
+  codeBlock: false,
+  table: false,
+} as const satisfies Record<RteFeature, false>
 
 const PASTED_TABLE_HTML = `<table>
   <thead>
@@ -243,7 +260,7 @@ describe('RichTextEditor', () => {
     })
   })
 
-  describe('Checklist auto-delete', () => {
+  describe('Checklist when checked', () => {
     /** Inserts a checklist with two items, via the toolbar. */
     const insertChecklist = async (
       user: ReturnType<typeof userEvent.setup>,
@@ -265,11 +282,79 @@ describe('RichTextEditor', () => {
     }
 
     const getCheckboxes = (editor: HTMLElement) =>
-      editor.querySelectorAll<HTMLInputElement>(
-        'ul[data-type="taskList"] input[type="checkbox"]'
-      )
+      editor.querySelectorAll<HTMLInputElement>(CHECKLIST.CHECKBOX)
 
-    it('leaves a checked item in place while auto-delete is off', async () => {
+    /** Whether the checked item's text is drawn struck through. */
+    const getIsCheckedItemStruck = (editor: HTMLElement) => {
+      const item = editor.querySelector(`${CHECKLIST.CHECKED_ITEM} > p`)
+      if (!item) throw new Error('no checked item')
+      return getComputedStyle(item).textDecorationLine === 'line-through'
+    }
+
+    it('strikes a checked item through by default', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+
+      await user.click(getCheckboxes(editor)[0])
+
+      expect(getIsCheckedItemStruck(editor)).toBe(true)
+    })
+
+    it('leaves a checked item unstruck once the list is set to leave checked items as they are', async () => {
+      const user = userEvent.setup()
+      const { editor, onChange } = renderEditor()
+      await insertChecklist(user, editor)
+
+      await clickChecklistMenuItem(user, CHECKLIST.KEEP_CHECKED)
+      await user.click(getCheckboxes(editor)[0])
+
+      expect(getIsCheckedItemStruck(editor)).toBe(false)
+      expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(2)
+      // Saved with the list, so it holds when the HTML is loaded again.
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.stringContaining('data-when-checked="keep"')
+      )
+    })
+
+    it('strikes checked items through again once the list is set back to that', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await clickChecklistMenuItem(user, CHECKLIST.KEEP_CHECKED)
+      await user.click(getCheckboxes(editor)[0])
+
+      await clickChecklistMenuItem(user, CHECKLIST.STRIKE_CHECKED)
+
+      await waitFor(() => expect(getIsCheckedItemStruck(editor)).toBe(true))
+    })
+
+    it('leaves a checklist nested in a checked item to its own choice', () => {
+      // A color to tell muted text by: the theme's own isn't loaded here.
+      const MUTED_COLOR = 'rgb(1, 2, 3)'
+      const rootStyle = document.documentElement.style
+      rootStyle.setProperty('--color-radix-rte-muted-foreground', MUTED_COLOR)
+      onTestFinished(() => {
+        rootStyle.removeProperty('--color-radix-rte-muted-foreground')
+      })
+      const { editor } = renderEditor({
+        value: `<ul data-type="taskList">
+          <li data-type="taskItem" data-checked="true">
+            <p>${ITEM_TEXT.ONE}</p>
+            <ul data-type="taskList" data-when-checked="keep">
+              <li data-type="taskItem" data-checked="false"><p>${ITEM_TEXT.TWO}</p></li>
+            </ul>
+          </li>
+        </ul>`,
+      })
+
+      const nestedItem = editor.querySelector(CHECKLIST.UNCHECKED_ITEM)
+      if (!nestedItem) throw new Error('no nested item')
+      expect(getIsCheckedItemStruck(editor)).toBe(true)
+      expect(getComputedStyle(nestedItem).color).not.toBe(MUTED_COLOR)
+    })
+
+    it('leaves a checked item in place unless deleting is chosen', async () => {
       const user = userEvent.setup()
       const { editor } = renderEditor()
       await insertChecklist(user, editor)
@@ -279,12 +364,10 @@ describe('RichTextEditor', () => {
       expect(editor.querySelector(CHECKLIST.CHECKED_ITEM)).toHaveTextContent(
         ITEM_TEXT.ONE
       )
-      expect(
-        editor.querySelectorAll('ul[data-type="taskList"] li')
-      ).toHaveLength(2)
+      expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(2)
     })
 
-    it('removes an item as soon as it is checked once auto-delete is turned on', async () => {
+    it('removes an item as soon as it is checked once deleting is chosen', async () => {
       const user = userEvent.setup()
       const { editor } = renderEditor()
       await insertChecklist(user, editor)
@@ -293,9 +376,7 @@ describe('RichTextEditor', () => {
       await user.click(getCheckboxes(editor)[0])
 
       await waitFor(() =>
-        expect(
-          editor.querySelectorAll('ul[data-type="taskList"] li')
-        ).toHaveLength(1)
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
       )
       expect(editor.querySelector(CHECKLIST.UNCHECKED_ITEM)).toHaveTextContent(
         ITEM_TEXT.TWO
@@ -333,17 +414,158 @@ describe('RichTextEditor', () => {
       await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
       await user.click(getCheckboxes(editor)[0])
       await waitFor(() =>
-        expect(
-          editor.querySelectorAll('ul[data-type="taskList"] li')
-        ).toHaveLength(1)
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
       )
 
       await user.click(getCheckboxes(editor)[0])
 
       await waitFor(() =>
-        expect(
-          editor.querySelectorAll('ul[data-type="taskList"]')
-        ).toHaveLength(0)
+        expect(editor.querySelectorAll(CHECKLIST.LIST)).toHaveLength(0)
+      )
+    })
+
+    it('removes items already checked once deleting is chosen and confirmed', async () => {
+      const user = userEvent.setup()
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await user.click(getCheckboxes(editor)[0])
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+
+      await waitFor(() =>
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
+      )
+      expect(editor.querySelector(CHECKLIST.UNCHECKED_ITEM)).toHaveTextContent(
+        ITEM_TEXT.TWO
+      )
+      expect(confirm).toHaveBeenCalledOnce()
+    })
+
+    it('leaves the list as it was when deleting its checked items is not confirmed', async () => {
+      const user = userEvent.setup()
+      vi.spyOn(window, 'confirm').mockReturnValue(false)
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await user.click(getCheckboxes(editor)[0])
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+      // Still not set to delete, so checking another item keeps it too.
+      await user.click(getCheckboxes(editor)[1])
+
+      expect(editor.querySelectorAll(CHECKLIST.CHECKED_ITEM)).toHaveLength(2)
+    })
+
+    describe('with the host rendering its own confirm dialog', () => {
+      /** The host's dialog: Radix's own `AlertDialog`, unstyled. */
+      const renderConfirmDialog = ({
+        open,
+        onOpenChange,
+        title,
+        description,
+        confirmLabel,
+        onConfirm,
+      }: RteConfirmDialogProps) => (
+        <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+          <AlertDialog.Portal>
+            <AlertDialog.Content>
+              <AlertDialog.Title>{title}</AlertDialog.Title>
+              <AlertDialog.Description>{description}</AlertDialog.Description>
+              <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+              <AlertDialog.Action onClick={onConfirm}>
+                {confirmLabel}
+              </AlertDialog.Action>
+            </AlertDialog.Content>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      )
+
+      /** Checks the first item, then chooses to delete, which asks first. */
+      const createDeleteRequest = async (
+        user: ReturnType<typeof userEvent.setup>
+      ) => {
+        const { editor } = renderEditor({ renderConfirmDialog })
+        await insertChecklist(user, editor)
+        await user.click(getCheckboxes(editor)[0])
+        await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+        return { editor, dialog: await screen.findByRole('alertdialog') }
+      }
+
+      it('asks through it rather than the browser, and deletes once confirmed', async () => {
+        const user = userEvent.setup()
+        const browserConfirm = vi.spyOn(window, 'confirm')
+        const { editor, dialog } = await createDeleteRequest(user)
+
+        expect(dialog).toHaveTextContent(
+          'This also deletes the checked item now.'
+        )
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+
+        await waitFor(() =>
+          expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
+        )
+        expect(browserConfirm).not.toHaveBeenCalled()
+      })
+
+      it('leaves the list as it was when cancelled', async () => {
+        const user = userEvent.setup()
+        const { editor, dialog } = await createDeleteRequest(user)
+
+        await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+        await waitFor(() =>
+          expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+        )
+        expect(editor.querySelectorAll(CHECKLIST.CHECKED_ITEM)).toHaveLength(1)
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(2)
+      })
+    })
+
+    it('does not ask before deleting is chosen in a list with nothing checked', async () => {
+      const user = userEvent.setup()
+      const confirm = vi.spyOn(window, 'confirm')
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+
+      await waitFor(() =>
+        expect(screen.queryByTestId(CHECKLIST.MENU)).not.toBeInTheDocument()
+      )
+      expect(confirm).not.toHaveBeenCalled()
+    })
+
+    it('removes the whole checklist when deleting is chosen with every item checked', async () => {
+      const user = userEvent.setup()
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await user.click(getCheckboxes(editor)[0])
+      await user.click(getCheckboxes(editor)[1])
+
+      await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+
+      await waitFor(() =>
+        expect(editor.querySelectorAll(CHECKLIST.LIST)).toHaveLength(0)
+      )
+    })
+
+    it('deletes checked items in a list saved with the old auto-delete flag', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor({
+        value: `<ul data-type="taskList" data-auto-delete="true">
+          <li data-type="taskItem" data-checked="false"><p>${ITEM_TEXT.ONE}</p></li>
+          <li data-type="taskItem" data-checked="false"><p>${ITEM_TEXT.TWO}</p></li>
+        </ul>`,
+      })
+
+      await user.click(getCheckboxes(editor)[0])
+
+      await waitFor(() =>
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
+      )
+      expect(editor.querySelector(CHECKLIST.UNCHECKED_ITEM)).toHaveTextContent(
+        ITEM_TEXT.TWO
       )
     })
   })
@@ -356,12 +578,14 @@ describe('RichTextEditor', () => {
       await user.keyboard(TEXT.FIRST)
 
       await user.click(screen.getByTestId(FULLSCREEN_BTN))
-      const dialog = await screen.findByTestId(FULLSCREEN_DIALOG)
+      await screen.findByTestId(FULLSCREEN_DIALOG)
 
       // The same editor instance moved across, text and all. `textContent`
       // rather than `toHaveTextContent`, since the latter normalizes away
       // the trailing space the fixture is deliberately checking for.
-      expect(dialog.querySelector('.tiptap')?.textContent).toBe(TEXT.FIRST)
+      expect(document.querySelector(FULLSCREEN_EDITOR)?.textContent).toBe(
+        TEXT.FIRST
+      )
     })
 
     it('keeps the toolbar working inside the dialog', async () => {
@@ -380,9 +604,9 @@ describe('RichTextEditor', () => {
       await user.click(within(dialog).getByTestId(BOLD_BTN))
       await user.keyboard(TEXT.BOLD)
 
-      expect(dialog.querySelector('.tiptap strong')).toHaveTextContent(
-        TEXT.BOLD
-      )
+      expect(
+        document.querySelector(`${FULLSCREEN_EDITOR} strong`)
+      ).toHaveTextContent(TEXT.BOLD)
     })
 
     it('hands the edits back to the inline editor on close', async () => {
@@ -554,6 +778,46 @@ describe('RichTextEditor', () => {
       })
 
       expect(screen.getAllByTestId(TOOLBAR_SEPARATOR)).toHaveLength(1)
+    })
+
+    it('leaves the toolbar out when every feature is off and full screen is too', async () => {
+      const user = userEvent.setup()
+      const onToolbarVisibleChange = vi.fn()
+      const { container } = render(
+        <RichTextEditor
+          allowFullscreen={false}
+          features={ALL_FEATURES_OFF}
+          onToolbarVisibleChange={onToolbarVisibleChange}
+          value={null}
+          onChange={vi.fn()}
+          components={BASE_COMPONENTS}
+        />
+      )
+      const editor = container.querySelector<HTMLElement>('.tiptap')
+      if (!editor) throw new Error('editor never rendered')
+
+      await user.click(editor)
+
+      expect(editor).toHaveFocus()
+      expect(screen.queryByTestId(TOOLBAR)).not.toBeInTheDocument()
+      expect(onToolbarVisibleChange).not.toHaveBeenCalledWith(true)
+    })
+
+    it('keeps the toolbar for the full-screen button when every feature is off, until full screen hides that', async () => {
+      const user = userEvent.setup()
+      const onToolbarVisibleChange = vi.fn()
+      const { editor } = renderEditor({
+        features: ALL_FEATURES_OFF,
+        onToolbarVisibleChange,
+      })
+      await user.click(editor)
+      expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(true)
+
+      await user.click(screen.getByTestId(FULLSCREEN_BTN))
+      await screen.findByTestId(FULLSCREEN_DIALOG)
+
+      expect(screen.queryByTestId(TOOLBAR)).not.toBeInTheDocument()
+      expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(false)
     })
 
     it('keeps the features it was created with when the prop changes, warning once per change', () => {

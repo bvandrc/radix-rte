@@ -6,6 +6,10 @@
 import { useRef } from 'react'
 import { type Editor, EditorContent } from '@tiptap/react'
 
+import {
+  type ConfirmDialogProps,
+  useConfirmDialog,
+} from './hooks/useConfirmDialog'
 import { type EditorFieldProps, useEditor } from './hooks/useEditor'
 import { useMountedFeatures } from './hooks/useMountedFeatures'
 import {
@@ -20,8 +24,10 @@ import { Toolbar, type ToolbarProps } from './toolbar/Toolbar'
 /** The props every variant of the editor takes, whatever its `components`. */
 export type RteCommonProps = {
   /**
-   * Classes for the whole field, toolbar included. A `max-h-*` here caps the
-   * field, and the text scrolls inside whatever room the toolbar leaves.
+   * Classes for the whole field, toolbar included.
+   *
+   * A `max-h-*` here caps the field, and the text scrolls inside whatever room
+   * the toolbar leaves.
    */
   className?: string
   'data-testid'?: string
@@ -32,11 +38,16 @@ export type RteCommonProps = {
    * extensions behind it, so content that uses it, pasted or passed in as
    * `value`, is dropped.
    *
+   * With every one off, the toolbar is left out wherever it would be empty:
+   * everywhere without full screen, and inside the full-screen dialog.
+   * `onToolbarVisibleChange` reports it hidden there.
+   *
    * Read once, when the editor is created.
    */
   features?: RteFeaturesArg
 } & EditorFieldProps &
-  ToolbarVisibilityProps
+  ToolbarVisibilityProps &
+  ConfirmDialogProps
 
 export type RteCoreProps = RteCommonProps & {
   /** The host's own parts the editor renders its frame and toolbar menus with. */
@@ -77,6 +88,7 @@ export const RteCore = ({
   toolbarPinnedRight,
   fullscreenRef,
   renderContent,
+  renderConfirmDialog,
 }: RteCoreProps) => {
   const features = useMountedFeatures(featureOverrides)
   const editor = useEditor({
@@ -90,37 +102,49 @@ export const RteCore = ({
 
   const containerRef = useRef<HTMLDivElement>(null)
   const isFullscreen = fullscreenRef !== undefined
+  // Every feature has a control, so any one on fills the toolbar; with none,
+  // only something pinned would, and an empty bar opening on focus would
+  // only push the text down.
+  const hasToolbar =
+    Object.values(features).some(Boolean) || Boolean(toolbarPinnedRight)
   const { showToolbar, setIsToolbarOpen } = useToolbarVisibility({
     containerRef,
+    hasToolbar,
     isFullscreen,
     onToolbarVisibleChange,
   })
+
+  const { askConfirm, dialog: confirmDialog } =
+    useConfirmDialog(renderConfirmDialog)
 
   if (!editor) return null
 
   const toolbarAndInput = (
     <>
-      <div
-        className={cn(
-          // `shrink-0` so a capped field takes its room from the text, not
-          // the toolbar.
-          'shrink-0 overflow-hidden',
-          // Only opening animates. Closing comes as focus leaves, and while it
-          // animated, the scroll box around the editor scrolled every frame to
-          // keep what's below in place, which closed any tooltip focus had
-          // just opened in that box.
-          showToolbar ? 'max-h-14 transition-all duration-150' : 'max-h-0'
-        )}>
-        <Toolbar
-          editor={editor}
-          containerRef={fullscreenRef ?? containerRef}
-          onToolbarOpenChange={setIsToolbarOpen}
-          components={components}
-          isOpen={showToolbar}
-          features={features}
-          pinned={toolbarPinnedRight}
-        />
-      </div>
+      {hasToolbar && (
+        <div
+          className={cn(
+            'overflow-hidden',
+            // So a capped field takes its room from the text, not the toolbar.
+            'shrink-0',
+            // Only opening animates. Closing comes as focus leaves, and while
+            // it animated, the scroll box around the editor scrolled every
+            // frame to keep what's below in place, which closed any tooltip
+            // focus had just opened in that box.
+            showToolbar ? 'max-h-14 transition-all duration-150' : 'max-h-0'
+          )}>
+          <Toolbar
+            editor={editor}
+            containerRef={fullscreenRef ?? containerRef}
+            onToolbarOpenChange={setIsToolbarOpen}
+            components={components}
+            askConfirm={askConfirm}
+            isOpen={showToolbar}
+            features={features}
+            pinned={toolbarPinnedRight}
+          />
+        </div>
+      )}
       <EditorContent
         editor={editor}
         className={cn(
@@ -141,6 +165,7 @@ export const RteCore = ({
       {renderContent
         ? renderContent({ editor, label, toolbarAndInput })
         : toolbarAndInput}
+      {confirmDialog}
     </Field>
   )
 }

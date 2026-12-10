@@ -13,9 +13,9 @@ import { mapValues, pick } from 'es-toolkit'
 import type { SetRequired } from 'type-fest'
 
 import {
-  AutoDeleteCheckedItems,
-  ChecklistWithAutoDelete,
-} from '@/extensions/checklist-auto-delete'
+  ChecklistWithWhenChecked,
+  DeleteCheckedItems,
+} from '@/extensions/checklist'
 import { PasteHtmlSource } from '@/extensions/paste-html-source'
 import { TableCutPaste } from '@/extensions/table-cut-paste'
 import { cn } from '@/lib/cn'
@@ -76,9 +76,9 @@ export const useEditor = ({
       }),
       ...(features.checklist
         ? [
-            ChecklistWithAutoDelete,
+            ChecklistWithWhenChecked,
             ChecklistItem.configure({ nested: true }),
-            AutoDeleteCheckedItems,
+            DeleteCheckedItems,
           ]
         : []),
       PasteHtmlSource,
