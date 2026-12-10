@@ -33,7 +33,7 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - A dependency ships to every consumer, so prefer a local copy of a small helper over a new package.
   - A package only tests use is a devDependency and ships nothing.
 - **The host draws the parts**: the editor never styles a menu, dialog, or button itself. It takes them through `components`, each typed as the Radix part it stands for, so a host's own (like shadcn's) fit as they are. A new part, or a new prop on one, is a change to every host, so it's breaking unless optional.
-- **Colors come from the theme**: the editor's colors are the `--color-radix-rte-*` theme colors in `styles.css`, each defaulting to the shadcn color of its role. Use those in classes (`text-radix-rte-foreground`), never a host's own color names or a raw color, so a host can recolor everything from one place.
+- **Colors come from the theme**: the editor's colors are the `--color-radix-rte-*` theme colors in `styles.css`, each defaulting to the shadcn color of its role. Use those in classes (`text-radix-rte-foreground`), never a host's own color names or a raw color, so a host can recolor everything from one place. The typography plugin's `--tw-prose-*` colors are set from them too, so the text follows the host's light and dark modes.
 - **Public API**: what `package.json`'s `exports` points at, and the `--color-radix-rte-*` variables and `data-testid`s, which hosts style and test against. Removing or renaming any of them is breaking, so it needs a major bump.
 - **README is an index; JSDoc holds the details**:
   - The README says what each export and part is for, plus any requirement that breaks it when missed. That's enough to pick it and use it safely.
