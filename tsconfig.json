@@ -1,5 +1,6 @@
 {
-  "include": ["./src/**/*", "./*.ts"],
+  "include": ["**/*"],
+  "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "noEmit": true,
     "module": "ESNext",
@@ -12,7 +13,12 @@
     "skipLibCheck": true,
     "types": ["node", "vitest/globals", "@testing-library/jest-dom/vitest"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // A shadcn host's parts and stylesheet, for the playground and the tests.
+      "@dev-shared/*": ["./dev-shared/*"],
+      // The playground imports the editor by its package name, as a host does.
+      // Without this, TypeScript would look in `dist/`, which may not be built.
+      "@bvandrc/radix-rich-text-editor": ["./src/index.ts"]
     }
   }
 }

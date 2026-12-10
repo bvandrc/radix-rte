@@ -75,14 +75,14 @@ Setting a checklist that already has checked items to delete them asks first. Pa
 
 ## Theming
 
-The editor's colors are its own Tailwind theme colors. Each is named for the shadcn color of its role and defaults to it, so an app with a shadcn theme needs to set nothing. To change one, set it in your own `@theme` or on `:root`.
+The editor's colors are its own Tailwind theme colors. Each is named for the shadcn color of its role and defaults to it, so an app with a shadcn theme needs to set nothing, and the editor follows its light and dark modes. To change one, set it in your own `@theme` or on `:root`.
 
 | Variable | Colors |
 | --- | --- |
-| `--color-radix-rte-foreground` | Text on active and hovered toolbar buttons. |
-| `--color-radix-rte-muted-foreground` | Placeholder text, and checked checklist items in a list that strikes them through. |
+| `--color-radix-rte-foreground` | The text, code included, and text on active and hovered toolbar buttons. |
+| `--color-radix-rte-muted-foreground` | Placeholder text, list bullets and numbers, and checked checklist items in a list that strikes them through. |
 | `--color-radix-rte-primary` | Selected table cells, a cut row or column's outline, and the column resize handle. |
-| `--color-radix-rte-secondary` | Active and hovered toolbar buttons' backgrounds, and table header cells. |
+| `--color-radix-rte-secondary` | Active and hovered toolbar buttons' backgrounds, table header cells, and code blocks. |
 | `--color-radix-rte-border` | Table cell borders. |
 | `--color-radix-rte-divider` | The toolbar's separators and borders, and the full-screen header's. |
 | `--color-radix-rte-destructive` | The red badge on the table menu's delete icons. |
