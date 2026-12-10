@@ -1,3 +1,9 @@
+/**
+ * @fileoverview The parts the playground hands the editor, which the unit
+ * tests render it with too.
+ */
+
+import { forwardRef } from 'react'
 import type {
   RteBaseComponents,
   RteConfirmDialogProps,
@@ -31,17 +37,23 @@ import {
 } from './components/DropdownMenu'
 import { cn } from './lib/cn'
 
-/** The playground's parts for the editor, wired up as a shadcn host's would be. */
-export const RTE_COMPONENTS = {
+// Typed rather than `satisfies`-checked: the unit tests import these, so
+// tsdown emits their types, and an inferred one names Radix's inner packages.
+
+/** The parts every editor needs, wired up as a shadcn host's would be. */
+export const RTE_BASE_COMPONENTS: RteBaseComponents = {
   // shadcn has no field; this frame matches its input.
-  Field: ({ className, ...props }: React.ComponentProps<'div'>) => (
-    <div
-      className={cn(
-        'rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30',
-        className
-      )}
-      {...props}
-    />
+  Field: forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
+    ({ className, ...props }, ref) => (
+      <div
+        ref={ref}
+        className={cn(
+          'rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30',
+          className
+        )}
+        {...props}
+      />
+    )
   ),
   DropdownMenu,
   DropdownMenuTrigger,
@@ -57,12 +69,22 @@ export const RTE_COMPONENTS = {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+}
+
+/** The parts the full-screen dialog needs. */
+export const RTE_FULLSCREEN_COMPONENTS: RteFullscreenComponents = {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogClose,
   Button,
-} satisfies RteBaseComponents & RteFullscreenComponents
+}
+
+/** Every part, for an editor with full screen allowed. */
+export const RTE_COMPONENTS: RteBaseComponents & RteFullscreenComponents = {
+  ...RTE_BASE_COMPONENTS,
+  ...RTE_FULLSCREEN_COMPONENTS,
+}
 
 /** Asks with shadcn's alert dialog rather than the browser's `confirm`. */
 export const renderConfirmDialog = ({

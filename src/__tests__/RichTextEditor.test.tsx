@@ -1,15 +1,19 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay } from 'es-toolkit'
-import { AlertDialog } from 'radix-ui'
 
 import '@/styles.css'
 
-import type { RteConfirmDialogProps } from '@/hooks/useConfirmDialog'
+import {
+  RTE_BASE_COMPONENTS,
+  RTE_COMPONENTS,
+  renderConfirmDialog,
+} from '@playground/rte-components'
+
 import type { RteFeature } from '@/lib/features'
 import { SELECTORS } from '@/test-support/selectors'
 import { RichTextEditor } from '../RichTextEditor'
-import { ALL_COMPONENTS, BASE_COMPONENTS, renderEditor } from './__helpers__'
+import { renderEditor } from './__helpers__'
 
 const {
   TOOLBAR,
@@ -457,29 +461,6 @@ describe('RichTextEditor', () => {
     })
 
     describe('with the host rendering its own confirm dialog', () => {
-      /** The host's dialog: Radix's own `AlertDialog`, unstyled. */
-      const renderConfirmDialog = ({
-        open,
-        onOpenChange,
-        title,
-        description,
-        confirmLabel,
-        onConfirm,
-      }: RteConfirmDialogProps) => (
-        <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
-          <AlertDialog.Portal>
-            <AlertDialog.Content>
-              <AlertDialog.Title>{title}</AlertDialog.Title>
-              <AlertDialog.Description>{description}</AlertDialog.Description>
-              <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-              <AlertDialog.Action onClick={onConfirm}>
-                {confirmLabel}
-              </AlertDialog.Action>
-            </AlertDialog.Content>
-          </AlertDialog.Portal>
-        </AlertDialog.Root>
-      )
-
       /** Checks the first item, then chooses to delete, which asks first. */
       const createDeleteRequest = async (
         user: ReturnType<typeof userEvent.setup>
@@ -790,7 +771,7 @@ describe('RichTextEditor', () => {
           onToolbarVisibleChange={onToolbarVisibleChange}
           value={null}
           onChange={vi.fn()}
-          components={BASE_COMPONENTS}
+          components={RTE_BASE_COMPONENTS}
         />
       )
       const editor = container.querySelector<HTMLElement>('.tiptap')
@@ -847,7 +828,7 @@ describe('RichTextEditor', () => {
           allowFullscreen={false}
           value={null}
           onChange={vi.fn()}
-          components={BASE_COMPONENTS}
+          components={RTE_BASE_COMPONENTS}
         />
       )
 
@@ -863,7 +844,7 @@ describe('RichTextEditor', () => {
         <RichTextEditor
           value={null}
           onChange={vi.fn()}
-          components={ALL_COMPONENTS}
+          components={RTE_COMPONENTS}
         />
       )
       await user.click(screen.getByTestId(FULLSCREEN_BTN))
@@ -874,7 +855,7 @@ describe('RichTextEditor', () => {
           allowFullscreen={false}
           value={null}
           onChange={vi.fn()}
-          components={BASE_COMPONENTS}
+          components={RTE_BASE_COMPONENTS}
         />
       )
 

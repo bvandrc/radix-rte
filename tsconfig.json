@@ -12,7 +12,12 @@
     "skipLibCheck": true,
     "types": ["node", "vitest/globals", "@testing-library/jest-dom/vitest"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // For the unit tests, which render the editor with the playground's parts.
+      "@playground/*": ["./playground/*"],
+      // The playground imports the editor by its package name, as a host does.
+      // Without this, TypeScript would look in `dist/`, which may not be built.
+      "@bvandrc/radix-rich-text-editor": ["./src/index.ts"]
     }
   }
 }

@@ -1,16 +1,6 @@
 // Its own config, so tsdown, which reads the root one, never emits types for
-// the playground.
+// the playground's page. Its `paths` come from the root.
 {
   "extends": "../tsconfig.json",
-  "include": ["./**/*"],
-  "compilerOptions": {
-    // Replaces the root's `paths` rather than adding to them, so `@/*` is
-    // repeated for the `src/` files the playground reaches.
-    "paths": {
-      "@/*": ["../src/*"],
-      // Imported by its package name, as a host does. Without this,
-      // TypeScript would look in `dist/`, which may not be built.
-      "@bvandrc/radix-rich-text-editor": ["../src/index.ts"]
-    }
-  }
+  "include": ["./**/*"]
 }
