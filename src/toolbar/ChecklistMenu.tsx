@@ -65,23 +65,12 @@ const getSelectedChecklists = (editor: Editor) => {
   return checklists
 }
 
-/**
- * Whether to go ahead with setting the selected checklists to delete checked
- * items, which removes those already checked at once.
- *
- * Asks with the browser's own `confirm` only when there are some to remove.
- */
-const getShouldSwitchToDelete = (editor: Editor) => {
-  const checkedCount = sumBy(
+/** How many items setting the selected checklists to delete would remove at once. */
+const getSelectedCheckedCount = (editor: Editor) =>
+  sumBy(
     [...getSelectedChecklists(editor)],
     (checklist) => getCheckedItems(checklist).length
   )
-  if (checkedCount === 0) return true
-  const items = checkedCount === 1 ? 'item' : `${checkedCount} items`
-  return window.confirm(
-    `Delete items when checked? This also deletes the checked ${items} now.`
-  )
-}
 
 /**
  * The toolbar's checklist button, and the menu it opens inside a checklist.
@@ -90,12 +79,13 @@ const getShouldSwitchToDelete = (editor: Editor) => {
  * menu — same interaction as `TableMenu` — with what checking an item does
  * (strike it through, leave it, or delete it) and a way to remove the
  * checklist. Choosing to delete, in a list that already has checked items,
- * asks first with the browser's `confirm`, since it removes them at once.
+ * asks first through `confirm`, since it removes them at once.
  */
 export const ChecklistMenu = ({
   editor,
   containerRef,
   onToolbarOpenChange,
+  confirm,
   components: {
     DropdownMenu,
     DropdownMenuContent,
@@ -121,6 +111,24 @@ export const ChecklistMenu = ({
   const { triggerProps, contentProps } = useTouchKeepsFocus()
 
   const chain = () => editor.chain().focus()
+
+  const setWhenChecked = (value: string) =>
+    chain()
+      .updateAttributes(ChecklistWithWhenChecked.name, { whenChecked: value })
+      .run()
+
+  const confirmDelete = async (checkedCount: number) => {
+    const items =
+      checkedCount === 1
+        ? 'the checked item'
+        : `the ${checkedCount} checked items`
+    const isConfirmed = await confirm({
+      title: 'Delete items when checked?',
+      description: `This also deletes ${items} now.`,
+      confirmLabel: 'Delete',
+    })
+    if (isConfirmed) setWhenChecked(WHEN_CHECKED.DELETE)
+  }
 
   if (!isInList) {
     return (
@@ -169,17 +177,12 @@ export const ChecklistMenu = ({
             // Radix reports the current choice when it's picked again; updating
             // the list anyway would add a step that changes nothing to undo.
             if (value === whenChecked) return
-            if (
-              value === WHEN_CHECKED.DELETE &&
-              !getShouldSwitchToDelete(editor)
-            ) {
-              return
-            }
-            chain()
-              .updateAttributes(ChecklistWithWhenChecked.name, {
-                whenChecked: value,
-              })
-              .run()
+            const checkedCount =
+              value === WHEN_CHECKED.DELETE
+                ? getSelectedCheckedCount(editor)
+                : 0
+            if (checkedCount > 0) void confirmDelete(checkedCount)
+            else setWhenChecked(value)
           }}>
           {WHEN_CHECKED_OPTIONS.map(({ value, label, testId }) => (
             <DropdownMenuRadioItem

@@ -118,7 +118,7 @@ const getShownGroups = (features: RteFeaturesResolved) =>
 
 export type ToolbarProps = Pick<
   ToolbarMenuProps,
-  'editor' | 'containerRef' | 'onToolbarOpenChange' | 'components'
+  'editor' | 'containerRef' | 'onToolbarOpenChange' | 'components' | 'confirm'
 > & {
   /** Whether the collapsible wrapper around this toolbar is currently shown. */
   isOpen: boolean
@@ -137,6 +137,7 @@ export const Toolbar = ({
   containerRef,
   onToolbarOpenChange,
   components,
+  confirm,
   isOpen,
   features,
   pinned,
@@ -169,6 +170,7 @@ export const Toolbar = ({
     containerRef,
     onToolbarOpenChange,
     components,
+    confirm,
   } satisfies ToolbarMenuProps
 
   const renderButton = (feature: RteFeature) => {

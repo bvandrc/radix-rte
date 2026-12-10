@@ -1,9 +1,11 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay } from 'es-toolkit'
+import { AlertDialog } from 'radix-ui'
 
 import '@/styles.css'
 
+import type { RteConfirmDialogProps } from '@/hooks/useConfirmDialog'
 import type { RteFeature } from '@/lib/features'
 import { SELECTORS } from '@/test-support/selectors'
 import { RichTextEditor } from '../RichTextEditor'
@@ -427,6 +429,71 @@ describe('RichTextEditor', () => {
       await user.click(getCheckboxes(editor)[1])
 
       expect(editor.querySelectorAll(CHECKLIST.CHECKED_ITEM)).toHaveLength(2)
+    })
+
+    describe('with the host rendering its own confirm dialog', () => {
+      /** The host's dialog: Radix's own `AlertDialog`, unstyled. */
+      const renderConfirmDialog = ({
+        open,
+        onOpenChange,
+        title,
+        description,
+        confirmLabel,
+        onConfirm,
+      }: RteConfirmDialogProps) => (
+        <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+          <AlertDialog.Portal>
+            <AlertDialog.Content>
+              <AlertDialog.Title>{title}</AlertDialog.Title>
+              <AlertDialog.Description>{description}</AlertDialog.Description>
+              <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+              <AlertDialog.Action onClick={onConfirm}>
+                {confirmLabel}
+              </AlertDialog.Action>
+            </AlertDialog.Content>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      )
+
+      /** Checks the first item, then chooses to delete, which asks first. */
+      const createDeleteRequest = async (
+        user: ReturnType<typeof userEvent.setup>
+      ) => {
+        const { editor } = renderEditor({ renderConfirmDialog })
+        await insertChecklist(user, editor)
+        await user.click(getCheckboxes(editor)[0])
+        await clickChecklistMenuItem(user, CHECKLIST.AUTO_DELETE)
+        return { editor, dialog: await screen.findByRole('alertdialog') }
+      }
+
+      it('asks through it rather than the browser, and deletes once confirmed', async () => {
+        const user = userEvent.setup()
+        const browserConfirm = vi.spyOn(window, 'confirm')
+        const { editor, dialog } = await createDeleteRequest(user)
+
+        expect(dialog).toHaveTextContent(
+          'This also deletes the checked item now.'
+        )
+        await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+
+        await waitFor(() =>
+          expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
+        )
+        expect(browserConfirm).not.toHaveBeenCalled()
+      })
+
+      it('leaves the list as it was when cancelled', async () => {
+        const user = userEvent.setup()
+        const { editor, dialog } = await createDeleteRequest(user)
+
+        await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+        await waitFor(() =>
+          expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+        )
+        expect(editor.querySelectorAll(CHECKLIST.CHECKED_ITEM)).toHaveLength(1)
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(2)
+      })
     })
 
     it('does not ask before deleting is chosen in a list with nothing checked', async () => {
