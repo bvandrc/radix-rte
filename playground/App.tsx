@@ -3,8 +3,8 @@ import {
   RichTextEditor,
   RteNoFullscreen,
 } from '@bvandrc/radix-rich-text-editor'
-import { Button } from '@shared/components/Button'
-import { RTE_COMPONENTS, renderConfirmDialog } from '@shared/rte-components'
+import { Button } from '@dev-shared/components/Button'
+import { RTE_COMPONENTS, renderConfirmDialog } from '@dev-shared/rte-components'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import { useDarkMode } from 'usehooks-ts'
 
