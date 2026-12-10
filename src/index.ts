@@ -26,3 +26,4 @@ export type { RteFullscreenAllowedProps } from './RteFullscreenAllowed'
 // For a host that never wants full screen: unlike `RichTextEditor`, it doesn't
 // import the full-screen variant, so that code is tree-shaken out.
 export { RteNoFullscreen, type RteNoFullscreenProps } from './RteNoFullscreen'
+export type { RteToolbarOptions } from './toolbar/Toolbar'

@@ -89,6 +89,20 @@ export const App = () => {
       </Demo>
 
       <Demo
+        title="Lists in a menu"
+        description="toolbar={{ lists: 'menu' }}: one button for every kind of list, with a checklist's choices too."
+        initialValue={EVERY_FEATURE_HTML}>
+        {(field) => (
+          <RichTextEditor
+            {...field}
+            label="Lists in a menu"
+            components={RTE_COMPONENTS}
+            toolbar={{ lists: 'menu' }}
+          />
+        )}
+      </Demo>
+
+      <Demo
         title="Capped height"
         description="A max-h-48 on the field, so the text scrolls under the toolbar."
         initialValue={LONG_HTML}>
