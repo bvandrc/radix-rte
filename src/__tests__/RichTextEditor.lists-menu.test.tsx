@@ -169,7 +169,7 @@ describe('RichTextEditor', () => {
       )
     })
 
-    it('puts the lists in a menu only while the toolbar is too narrow for every button', async () => {
+    it('by default, puts the lists in a menu only while the toolbar is too narrow for every button', async () => {
       const WIDTH = {
         NARROW: '250px',
         WIDE: '1000px',
@@ -179,7 +179,7 @@ describe('RichTextEditor', () => {
           {children}
         </div>
       )
-      renderEditor({ toolbar: { lists: 'auto' } }, { wrapper: Frame })
+      renderEditor({}, { wrapper: Frame })
       const frame = screen.getByTestId('frame')
       expect(screen.getByTestId(LISTS.MENU_BTN)).toBeInTheDocument()
 

@@ -108,17 +108,17 @@ export type RteToolbarOptions = {
   /**
    * How to show the bullet list, numbered list, and checklist controls.
    *
-   * - `buttons`: a button for each.
-   * - `menu`: one button, opening a menu to pick a list from. Inside a
-   *   checklist, that menu also has what checking an item does.
    * - `auto`: buttons while the whole toolbar fits without scrolling, and the
    *   menu once it doesn't, judged by the toolbar's own width rather than the
    *   screen's, and kept up to date as it resizes.
+   * - `buttons`: a button for each, at any width.
+   * - `menu`: one button, opening a menu to pick a list from. Inside a
+   *   checklist, that menu also has what checking an item does.
    *
    * With fewer than two of them on, the one left is always a button.
-   * @default 'buttons'
+   * @default 'auto'
    */
-  lists?: 'buttons' | 'menu' | 'auto'
+  lists?: 'auto' | 'buttons' | 'menu'
 }
 
 export type ToolbarProps = Pick<
@@ -153,7 +153,7 @@ export const Toolbar = ({
   isOpen,
   features,
   pinned,
-  options: { lists: listsLayout = 'buttons' } = {},
+  options: { lists: listsLayout = 'auto' } = {},
 }: ToolbarProps) => {
   const active = useEditorState({
     editor,

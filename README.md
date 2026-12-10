@@ -75,7 +75,7 @@ Setting a checklist that already has checked items to delete them asks first. Pa
 
 ### Toolbar
 
-`toolbar={{ lists: 'menu' }}` puts the bullet list, numbered list, and checklist buttons into one menu. `'auto'` does that only while the toolbar is too narrow to show every button without scrolling, judged by the editor's own width rather than the screen's. The default is `'buttons'`, one for each.
+The bullet list, numbered list, and checklist buttons fold into one menu while the toolbar is too narrow to show every button without scrolling, judged by the editor's own width rather than the screen's. That's `toolbar={{ lists: 'auto' }}`, the default. `'menu'` keeps them in the menu at any width, and `'buttons'` keeps a button for each.
 
 ## Theming
 
