@@ -5,21 +5,21 @@ import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  // Tailwind, for the cases that load the playground's stylesheet to check
-  // what the editor looks like inside a host's own parts.
+  // Tailwind, for the cases that load the shared stylesheet to check what the
+  // editor looks like inside a host's own parts.
   plugins: [react(), tailwindcss()],
   resolve: {
     // Resolves the `@/*` alias from `tsconfig.json`, so it's declared only there.
     tsconfigPaths: true,
     alias: {
-      // The playground's stylesheet imports the editor's by its package name,
-      // which would otherwise resolve to `dist/`, unbuilt when tests run.
+      // The shared stylesheet imports the editor's by its package name, which
+      // would otherwise resolve to `dist/`, unbuilt when tests run.
       '@bvandrc/radix-rich-text-editor/styles.css': fileURLToPath(
         new URL('./src/styles.css', import.meta.url)
       ),
     },
   },
-  // The playground's parts, which the tests render with, import it. Found only
+  // The shared parts, which the tests render with, import it. Found only
   // mid-run, it makes Vite reload the page, which fails every test file.
   optimizeDeps: { include: ['class-variance-authority'] },
   test: {

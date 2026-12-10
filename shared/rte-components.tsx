@@ -1,6 +1,6 @@
 /**
- * @fileoverview The parts the playground hands the editor, which the unit
- * tests render it with too.
+ * @fileoverview A shadcn host's parts for the editor, which both the playground
+ * and the unit tests render it with.
  */
 
 import { forwardRef } from 'react'

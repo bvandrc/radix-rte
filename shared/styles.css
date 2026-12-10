@@ -1,11 +1,15 @@
 /*
- * The playground's stylesheet, set up as the README tells a host to, with
+ * A shadcn host's stylesheet, set up as the README tells a host to, with
  * shadcn's neutral theme for the editor's colors to default to.
  */
 
 @import "tailwindcss";
 @import "@bvandrc/radix-rich-text-editor/styles.css";
 @plugin "@tailwindcss/typography";
+
+/* The parts here, which Tailwind wouldn't otherwise scan when the playground,
+   rooted in its own folder, loads this. */
+@source "./";
 
 @custom-variant dark (&:is(.dark *));
 
