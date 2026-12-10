@@ -124,13 +124,16 @@ export const ChecklistMenu = ({
         <DropdownMenuRadioGroup
           aria-label="When an item is checked"
           value={whenChecked}
-          onValueChange={(value) =>
+          onValueChange={(value) => {
+            // Radix reports the current choice when it's picked again; updating
+            // the list anyway would add a step that changes nothing to undo.
+            if (value === whenChecked) return
             chain()
               .updateAttributes(ChecklistWithWhenChecked.name, {
                 whenChecked: value,
               })
               .run()
-          }>
+          }}>
           {WHEN_CHECKED_OPTIONS.map(({ value, label, testId }) => (
             <DropdownMenuRadioItem
               key={value}
