@@ -1,6 +1,10 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { findChildren, type TiptapEditorHTMLElement } from '@tiptap/core'
+
+// The `dev-shared/` host stylesheet, compiled, so the toolbar's buttons take
+// up the room they do in an app, for the case that measures it.
+import '@dev-shared/styles.css'
 
 import { SELECTORS } from '@/test-support/selectors'
 import { renderEditor } from './__helpers__'
@@ -31,7 +35,8 @@ const placeCaret = async (
   const editor = editorElement?.editor
   if (!(editorElement && editor)) throw new Error('editor never rendered')
   // The first click only focuses the editor, which keeps its own caret. Then
-  // through Tiptap, which places it exactly, rather than a second click.
+  // through Tiptap rather than a second click, which would land wherever the
+  // toolbar, still sliding open, had pushed the text.
   await user.click(editorElement)
   const [{ pos, node }] = findChildren(
     editor.state.doc,
@@ -161,6 +166,32 @@ describe('RichTextEditor', () => {
 
       expect(onChange).toHaveBeenLastCalledWith(
         expect.stringContaining('data-when-checked="keep"')
+      )
+    })
+
+    it('puts the lists in a menu only while the toolbar is too narrow for every button', async () => {
+      const WIDTH = {
+        NARROW: '250px',
+        WIDE: '1000px',
+      } as const
+      const Frame = ({ children }: { children: React.ReactNode }) => (
+        <div data-testid="frame" style={{ width: WIDTH.NARROW }}>
+          {children}
+        </div>
+      )
+      renderEditor({ toolbar: { lists: 'auto' } }, { wrapper: Frame })
+      const frame = screen.getByTestId('frame')
+      expect(screen.getByTestId(LISTS.MENU_BTN)).toBeInTheDocument()
+
+      frame.style.width = WIDTH.WIDE
+      await waitFor(() =>
+        expect(screen.getByTestId(BULLET_LIST_BTN)).toBeInTheDocument()
+      )
+      expect(screen.queryByTestId(LISTS.MENU_BTN)).not.toBeInTheDocument()
+
+      frame.style.width = WIDTH.NARROW
+      await waitFor(() =>
+        expect(screen.getByTestId(LISTS.MENU_BTN)).toBeInTheDocument()
       )
     })
   })

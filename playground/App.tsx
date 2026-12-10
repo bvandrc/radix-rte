@@ -89,16 +89,18 @@ export const App = () => {
       </Demo>
 
       <Demo
-        title="Lists in a menu"
-        description="toolbar={{ lists: 'menu' }}: one button for every kind of list, with a checklist's choices too."
+        title="Lists in a menu when narrow"
+        description="toolbar={{ lists: 'auto' }}, in a box to drag narrower from its corner: the list buttons fold into one menu once every button no longer fits."
         initialValue={EVERY_FEATURE_HTML}>
         {(field) => (
-          <RichTextEditor
-            {...field}
-            label="Lists in a menu"
-            components={RTE_COMPONENTS}
-            toolbar={{ lists: 'menu' }}
-          />
+          <div className="min-w-40 resize-x overflow-hidden p-1">
+            <RichTextEditor
+              {...field}
+              label="Lists in a menu when narrow"
+              components={RTE_COMPONENTS}
+              toolbar={{ lists: 'auto' }}
+            />
+          </div>
         )}
       </Demo>
 
