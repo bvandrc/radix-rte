@@ -1,6 +1,6 @@
-// The shared host stylesheet, compiled, so the host's theme and the editor's
+// The `dev-shared/` host stylesheet, compiled, so the host's theme and the editor's
 // own colors take effect, as they do in an app.
-import '@shared/styles.css'
+import '@dev-shared/styles.css'
 
 import { renderEditor } from './__helpers__'
 
@@ -50,7 +50,7 @@ describe('RichTextEditor', () => {
     const { editor } = renderEditor({ value: CONTENT_HTML })
 
     for (const isDark of [false, true]) {
-      // The shared theme, like shadcn's, switches on this class.
+      // The `dev-shared/` theme, like shadcn's, switches on this class.
       document.documentElement.classList.toggle('dark', isDark)
 
       for (const { selector, property, themeColor, ...rest } of CASES) {
