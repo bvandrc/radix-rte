@@ -81,6 +81,9 @@ export const RteFullscreenDialog = ({
           // A host dialog that rounds from `sm` up (shadcn's does) would
           // otherwise win between `sm` and `md`, so match its breakpoint too.
           'sm:max-md:rounded-none',
+          // Likewise for one capped in width from `sm` up (shadcn's
+          // `sm:max-w-lg`), which would otherwise hold it to that from there.
+          'sm:max-w-none',
           // From there up, a true full-screen dialog reads as too much empty
           // space, so it's slightly inset from the window instead, rounded and
           // bordered however the host's dialogs are.

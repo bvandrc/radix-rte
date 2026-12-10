@@ -1,9 +1,12 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind, for the cases that load the playground's stylesheet to check
+  // what the editor looks like inside a host's own parts.
+  plugins: [react(), tailwindcss()],
   // Resolves the `@/*` alias from `tsconfig.json`, so it's declared only there.
   resolve: { tsconfigPaths: true },
   // The playground's parts, which the tests render with, import it. Found only

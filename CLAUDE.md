@@ -53,7 +53,7 @@ Follow all of these. `.github/workflows/sync-conventions.yml` syncs them from ht
   - The page is Vitest's default viewport, 414px wide, which is below Tailwind's `md`. A case about mobile or desktop sets it with `mockMobile` from `@bvandrc/react-toolkit/test-support` rather than relying on the width.
 - **The playground is a host**: `playground/` uses the editor the way a shadcn app does, to try features by hand. It never ships.
   - Its parts, in `rte-components.tsx`, are the only ones: the unit tests import them through `@playground/*`. Other than those tests, `src/` never imports from it.
-  - Their classes do nothing in the tests, which don't compile Tailwind.
+  - Vitest compiles Tailwind, but their classes take effect only in a test file that imports `@playground/styles.css`, which brings the shadcn theme and Tailwind itself. That's how a case checks what the editor looks like inside a host's parts, like the full-screen dialog's width.
   - It imports the editor by its package name. Vite points that at `src/` or `dist/`, and the root `tsconfig.json`'s `paths` point TypeScript at `src/`.
   - It has a `tsconfig.json` of its own because tsdown emits types for everything the root config includes. For the same reason, the parts the tests import have explicit types.
 - **pnpm, pinned**: `packageManager` in `package.json` pins the version, which `corepack enable` (or CI's `pnpm/action-setup`) picks up. Install with `pnpm install`; npm and `package-lock.json` aren't used.
