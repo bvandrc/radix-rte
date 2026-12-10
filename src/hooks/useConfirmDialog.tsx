@@ -50,9 +50,9 @@ export type ConfirmDialogProps = {
 }
 
 /** Asks the user to confirm `request`, resolving with whether they did. */
-export type RteConfirm = (request: RteConfirmRequest) => Promise<boolean>
+export type RteAskConfirm = (request: RteConfirmRequest) => Promise<boolean>
 
-/** A `confirm` that asks through `renderConfirmDialog`, and the dialog to render for it. */
+/** An `askConfirm` that asks through `renderConfirmDialog`, and the dialog to render for it. */
 export const useConfirmDialog = (
   renderConfirmDialog: ConfirmDialogProps['renderConfirmDialog']
 ) => {
@@ -60,7 +60,7 @@ export const useConfirmDialog = (
   const [open, setOpen] = useState(false)
   const resolveRef = useRef<((confirmed: boolean) => void) | null>(null)
 
-  const confirm: RteConfirm = useCallback(
+  const askConfirm: RteAskConfirm = useCallback(
     (nextRequest) => {
       if (!renderConfirmDialog) {
         return Promise.resolve(
@@ -98,5 +98,5 @@ export const useConfirmDialog = (
         })
       : null
 
-  return { confirm, dialog }
+  return { askConfirm, dialog }
 }

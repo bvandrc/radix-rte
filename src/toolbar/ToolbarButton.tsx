@@ -6,7 +6,7 @@
 import { forwardRef } from 'react'
 import type { Editor } from '@tiptap/react'
 
-import type { RteConfirm } from '@/hooks/useConfirmDialog'
+import type { RteAskConfirm } from '@/hooks/useConfirmDialog'
 import { cn } from '@/lib/cn'
 import type { RteMenuComponents } from '@/lib/components'
 
@@ -57,5 +57,5 @@ export interface ToolbarMenuProps {
   /** The host's parts the menu renders with. */
   components: RteMenuComponents
   /** Asks the user to confirm something, through the host's dialog or the browser's. */
-  confirm: RteConfirm
+  askConfirm: RteAskConfirm
 }

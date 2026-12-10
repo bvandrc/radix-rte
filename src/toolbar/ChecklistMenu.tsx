@@ -79,13 +79,13 @@ const getSelectedCheckedCount = (editor: Editor) =>
  * menu — same interaction as `TableMenu` — with what checking an item does
  * (strike it through, leave it, or delete it) and a way to remove the
  * checklist. Choosing to delete, in a list that already has checked items,
- * asks first through `confirm`, since it removes them at once.
+ * asks first through `askConfirm`, since it removes them at once.
  */
 export const ChecklistMenu = ({
   editor,
   containerRef,
   onToolbarOpenChange,
-  confirm,
+  askConfirm,
   components: {
     DropdownMenu,
     DropdownMenuContent,
@@ -122,7 +122,7 @@ export const ChecklistMenu = ({
       checkedCount === 1
         ? 'the checked item'
         : `the ${checkedCount} checked items`
-    const isConfirmed = await confirm({
+    const isConfirmed = await askConfirm({
       title: 'Delete items when checked?',
       description: `This also deletes ${items} now.`,
       confirmLabel: 'Delete',

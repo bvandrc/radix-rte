@@ -114,7 +114,7 @@ export const RteCore = ({
     onToolbarVisibleChange,
   })
 
-  const { confirm, dialog: confirmDialog } =
+  const { askConfirm, dialog: confirmDialog } =
     useConfirmDialog(renderConfirmDialog)
 
   if (!editor) return null
@@ -138,7 +138,7 @@ export const RteCore = ({
             containerRef={fullscreenRef ?? containerRef}
             onToolbarOpenChange={setIsToolbarOpen}
             components={components}
-            confirm={confirm}
+            askConfirm={askConfirm}
             isOpen={showToolbar}
             features={features}
             pinned={toolbarPinnedRight}
