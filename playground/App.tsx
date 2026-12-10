@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import {
   RichTextEditor,
   RteNoFullscreen,
+  type RteToolbarOptions,
 } from '@bvandrc/radix-rich-text-editor'
 import { Button } from '@dev-shared/components/Button'
 import {
@@ -14,6 +15,15 @@ import { useDarkMode } from 'usehooks-ts'
 import { Demo } from './components/Demo'
 import { BASIC_HTML, EVERY_FEATURE_HTML, LONG_HTML } from './sample-content'
 
+type ListsLayout = NonNullable<RteToolbarOptions['lists']>
+
+/** Every value of the toolbar's `lists` option, the default first. */
+const LISTS_LAYOUTS = [
+  'auto',
+  'buttons',
+  'menu',
+] as const satisfies readonly ListsLayout[]
+
 /** Stands in for a save to a server, so the full-screen Save button can be tried. */
 const fakeSave = () =>
   new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 500))
@@ -21,6 +31,8 @@ const fakeSave = () =>
 export const App = () => {
   const { isDarkMode, toggle } = useDarkMode()
   const [isToolbarVisible, setIsToolbarVisible] = useState(false)
+  const [listsLayout, setListsLayout] = useState<ListsLayout>('auto')
+  const listsSelectId = useId()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode)
@@ -47,17 +59,41 @@ export const App = () => {
 
       <Demo
         title="Every feature"
-        description={`Full screen with a Save button, and an alert dialog of its own to confirm deleting checked items. Toolbar ${isToolbarVisible ? 'showing' : 'hidden'}.`}
+        description={`Full screen with a Save button, and an alert dialog of its own to confirm deleting checked items. Drag the box's corner to narrow it, to see 'auto' fold the list buttons into a menu. Toolbar ${isToolbarVisible ? 'showing' : 'hidden'}.`}
         initialValue={EVERY_FEATURE_HTML}>
         {(field) => (
-          <RichTextEditor
-            {...field}
-            label="Every feature"
-            components={RTE_COMPONENTS}
-            renderConfirmDialog={renderConfirmDialog}
-            onSave={fakeSave}
-            onToolbarVisibleChange={setIsToolbarVisible}
-          />
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm">
+              <label htmlFor={listsSelectId}>toolbar.lists</label>
+              <select
+                id={listsSelectId}
+                value={listsLayout}
+                onChange={(e) => {
+                  const layout = LISTS_LAYOUTS.find(
+                    (value) => value === e.target.value
+                  )
+                  if (layout) setListsLayout(layout)
+                }}
+                className="rounded-md border bg-background px-2 py-1">
+                {LISTS_LAYOUTS.map((layout) => (
+                  <option key={layout} value={layout}>
+                    {layout}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-40 resize-x overflow-hidden p-1">
+              <RichTextEditor
+                {...field}
+                label="Every feature"
+                components={RTE_COMPONENTS}
+                renderConfirmDialog={renderConfirmDialog}
+                onSave={fakeSave}
+                onToolbarVisibleChange={setIsToolbarVisible}
+                toolbar={{ lists: listsLayout }}
+              />
+            </div>
+          </div>
         )}
       </Demo>
 
@@ -85,21 +121,6 @@ export const App = () => {
             components={RTE_COMPONENTS}
             features={{ checklist: false, codeBlock: false, table: false }}
           />
-        )}
-      </Demo>
-
-      <Demo
-        title="Lists in a menu when narrow"
-        description="The default, toolbar={{ lists: 'auto' }}, in a box to drag narrower from its corner: the list buttons fold into one menu once every button no longer fits."
-        initialValue={EVERY_FEATURE_HTML}>
-        {(field) => (
-          <div className="min-w-40 resize-x overflow-hidden p-1">
-            <RichTextEditor
-              {...field}
-              label="Lists in a menu when narrow"
-              components={RTE_COMPONENTS}
-            />
-          </div>
         )}
       </Demo>
 
