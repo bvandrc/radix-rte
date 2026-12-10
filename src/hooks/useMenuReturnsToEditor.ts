@@ -37,14 +37,14 @@ export const useMenuReturnsToEditor = ({
     )
   }
 
-  // Into the editor rather than onto the trigger, so the toolbar stays open:
-  // on touch devices a command's own `focus()` doesn't survive the menu closing.
   const onCloseAutoFocus: NonNullable<ContentProps['onCloseAutoFocus']> = (
     e
   ) => {
     e.preventDefault()
     const keepEditing = !wasDismissedFromElsewhere.current
-    // Closing can also be the editor unmounting with the menu open.
+    // Into the editor rather than onto the trigger, so the toolbar stays open:
+    // on touch devices a command's own `focus()` doesn't survive the menu
+    // closing. Closing can also be the editor unmounting with the menu open.
     if (keepEditing && !editor.isDestroyed) editor.commands.focus()
     onToolbarOpenChange(keepEditing)
     wasDismissedFromElsewhere.current = false
