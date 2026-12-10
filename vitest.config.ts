@@ -1,11 +1,24 @@
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  plugins: [react()],
-  // Resolves the `@/*` alias from `tsconfig.json`, so it's declared only there.
-  resolve: { tsconfigPaths: true },
+  // Tailwind, for the cases that load the `dev-shared/` stylesheet to check
+  // what the editor looks like inside a host's own parts.
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    // Resolves the `@/*` alias from `tsconfig.json`, so it's declared only there.
+    tsconfigPaths: true,
+    alias: {
+      // The `dev-shared/` stylesheet imports the editor's by its package name,
+      // which would otherwise resolve to `dist/`, unbuilt when tests run.
+      '@bvandrc/radix-rich-text-editor/styles.css': fileURLToPath(
+        new URL('./src/styles.css', import.meta.url)
+      ),
+    },
+  },
   // The `dev-shared/` parts, which the tests render with, import it. Found only
   // mid-run, it makes Vite reload the page, which fails every test file.
   optimizeDeps: { include: ['class-variance-authority'] },
