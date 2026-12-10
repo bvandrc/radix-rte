@@ -6,15 +6,11 @@
 
 import { useRef } from 'react'
 import { useTouchKeepsFocus } from '@bvandrc/react-toolkit'
-import { findParentNode } from '@tiptap/core'
-import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { type Editor, useEditorState } from '@tiptap/react'
-import { sumBy } from 'es-toolkit'
+import { useEditorState } from '@tiptap/react'
 import { ListTodo, Trash2 } from 'lucide-react'
 
 import {
   ChecklistWithWhenChecked,
-  getCheckedItems,
   WHEN_CHECKED,
   type WhenChecked,
 } from '@/extensions/checklist'
@@ -22,7 +18,8 @@ import {
   ACTIVE_BUTTON_CLASSES,
   ToolbarButton,
   type ToolbarMenuProps,
-} from './ToolbarButton'
+} from '@/toolbar/ToolbarButton'
+import { useWhenChecked } from './hooks/useWhenChecked'
 
 /** The menu's choices for what checking an item does, in menu order. */
 const WHEN_CHECKED_OPTIONS = [
@@ -47,42 +44,6 @@ const WHEN_CHECKED_OPTIONS = [
   testId: string
 }[]
 
-/** The checklists the menu's choice applies to: those the selection is in. */
-const getSelectedChecklists = (editor: Editor) => {
-  const { selection, doc } = editor.state
-  const isChecklist = (node: ProseMirrorNode) =>
-    node.type.name === ChecklistWithWhenChecked.name
-  const checklists = new Set<ProseMirrorNode>()
-  // The innermost one around the cursor, and with a range selected, every one
-  // starting inside it, as `updateAttributes` picks them.
-  const closest = findParentNode(isChecklist)(selection)
-  if (closest) checklists.add(closest.node)
-  if (!selection.empty) {
-    doc.nodesBetween(selection.from, selection.to, (node, pos) => {
-      if (pos >= selection.from && isChecklist(node)) checklists.add(node)
-    })
-  }
-  return checklists
-}
-
-/**
- * Whether to go ahead with setting the selected checklists to delete checked
- * items, which removes those already checked at once.
- *
- * Asks with the browser's own `confirm` only when there are some to remove.
- */
-const getShouldSwitchToDelete = (editor: Editor) => {
-  const checkedCount = sumBy(
-    [...getSelectedChecklists(editor)],
-    (checklist) => getCheckedItems(checklist).length
-  )
-  if (checkedCount === 0) return true
-  const items = checkedCount === 1 ? 'item' : `${checkedCount} items`
-  return window.confirm(
-    `Delete items when checked? This also deletes the checked ${items} now.`
-  )
-}
-
 /**
  * The toolbar's checklist button, and the menu it opens inside a checklist.
  *
@@ -90,12 +51,13 @@ const getShouldSwitchToDelete = (editor: Editor) => {
  * menu — same interaction as `TableMenu` — with what checking an item does
  * (strike it through, leave it, or delete it) and a way to remove the
  * checklist. Choosing to delete, in a list that already has checked items,
- * asks first with the browser's `confirm`, since it removes them at once.
+ * asks first through `askConfirm`, since it removes them at once.
  */
 export const ChecklistMenu = ({
   editor,
   containerRef,
   onToolbarOpenChange,
+  askConfirm,
   components: {
     DropdownMenu,
     DropdownMenuContent,
@@ -110,12 +72,7 @@ export const ChecklistMenu = ({
     editor,
     selector: ({ editor: e }) => e.isActive(ChecklistWithWhenChecked.name),
   })
-  const whenChecked = useEditorState({
-    editor,
-    selector: ({ editor: e }): WhenChecked =>
-      e.getAttributes(ChecklistWithWhenChecked.name).whenChecked ??
-      WHEN_CHECKED.STRIKE,
-  })
+  const { whenChecked, chooseWhenChecked } = useWhenChecked(editor, askConfirm)
 
   const wasDismissedFromElsewhere = useRef(false)
   const { triggerProps, contentProps } = useTouchKeepsFocus()
@@ -165,22 +122,7 @@ export const ChecklistMenu = ({
         <DropdownMenuRadioGroup
           aria-label="When an item is checked"
           value={whenChecked}
-          onValueChange={(value) => {
-            // Radix reports the current choice when it's picked again; updating
-            // the list anyway would add a step that changes nothing to undo.
-            if (value === whenChecked) return
-            if (
-              value === WHEN_CHECKED.DELETE &&
-              !getShouldSwitchToDelete(editor)
-            ) {
-              return
-            }
-            chain()
-              .updateAttributes(ChecklistWithWhenChecked.name, {
-                whenChecked: value,
-              })
-              .run()
-          }}>
+          onValueChange={chooseWhenChecked}>
           {WHEN_CHECKED_OPTIONS.map(({ value, label, testId }) => (
             <DropdownMenuRadioItem
               key={value}

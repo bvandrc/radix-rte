@@ -71,7 +71,7 @@ Every formatting feature is on by default. Turn one off with `features`, like `f
 
 `bold`, `italic`, `strike`, `bulletList`, `orderedList`, `checklist`, `codeBlock`, and `table`.
 
-Setting a checklist that already has checked items to delete them asks first, with the browser's `confirm`. In a sandboxed iframe, the sandbox needs `allow-modals`, or `confirm` returns false without asking and that switch never goes through.
+Setting a checklist that already has checked items to delete them asks first. Pass `renderConfirmDialog` to ask with the host's own dialog, like shadcn's `AlertDialog`; without it, the editor uses the browser's `confirm`. In a sandboxed iframe, that needs `allow-modals`, or `confirm` returns false without asking and that switch never goes through.
 
 ## Theming
 

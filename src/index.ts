@@ -4,6 +4,10 @@
 /** @fileoverview The rich text editor's public surface. */
 
 export type {
+  RteConfirmDialogProps,
+  RteConfirmRequest,
+} from './hooks/useConfirmDialog'
+export type {
   RteBaseComponents,
   RteFullscreenComponents,
 } from './lib/components'

@@ -6,6 +6,10 @@
 import { useRef } from 'react'
 import { type Editor, EditorContent } from '@tiptap/react'
 
+import {
+  type ConfirmDialogProps,
+  useConfirmDialog,
+} from './hooks/useConfirmDialog'
 import { type EditorFieldProps, useEditor } from './hooks/useEditor'
 import { useMountedFeatures } from './hooks/useMountedFeatures'
 import {
@@ -42,7 +46,8 @@ export type RteCommonProps = {
    */
   features?: RteFeaturesArg
 } & EditorFieldProps &
-  ToolbarVisibilityProps
+  ToolbarVisibilityProps &
+  ConfirmDialogProps
 
 export type RteCoreProps = RteCommonProps & {
   /** The host's own parts the editor renders its frame and toolbar menus with. */
@@ -83,6 +88,7 @@ export const RteCore = ({
   toolbarPinnedRight,
   fullscreenRef,
   renderContent,
+  renderConfirmDialog,
 }: RteCoreProps) => {
   const features = useMountedFeatures(featureOverrides)
   const editor = useEditor({
@@ -108,6 +114,9 @@ export const RteCore = ({
     onToolbarVisibleChange,
   })
 
+  const { askConfirm, dialog: confirmDialog } =
+    useConfirmDialog(renderConfirmDialog)
+
   if (!editor) return null
 
   const toolbarAndInput = (
@@ -129,6 +138,7 @@ export const RteCore = ({
             containerRef={fullscreenRef ?? containerRef}
             onToolbarOpenChange={setIsToolbarOpen}
             components={components}
+            askConfirm={askConfirm}
             isOpen={showToolbar}
             features={features}
             pinned={toolbarPinnedRight}
@@ -155,6 +165,7 @@ export const RteCore = ({
       {renderContent
         ? renderContent({ editor, label, toolbarAndInput })
         : toolbarAndInput}
+      {confirmDialog}
     </Field>
   )
 }
