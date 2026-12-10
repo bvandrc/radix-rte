@@ -59,11 +59,13 @@
     "__c0": "====================[ Build & Development ]======================",
     "prepublishOnly": "pnpm run check && pnpm run test && pnpm run build",
     "build": "tsdown",
+    "dev": "vite playground",
+    "dev:dist": "pnpm run build && vite playground --mode dist",
     "__c1": "====================[ Linting & Type Checking ]==================",
     "check": "pnpm run ts:check && pnpm run lint",
     "format": "biome check . --fix",
     "lint": "biome check .",
-    "ts:check": "tsc",
+    "ts:check": "tsc && tsc -p playground",
     "__c2": "====================[ Unit Testing ]=============================",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -104,6 +106,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6",
+    "@tailwindcss/typography": "^0.5",
+    "@tailwindcss/vite": "^4",
     "@testing-library/jest-dom": "^7",
     "@testing-library/react": "^16",
     "@testing-library/user-event": "^14",
@@ -112,6 +116,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
     "@vitest/browser-playwright": "^5",
+    "class-variance-authority": "^0.7",
     "playwright": "^1",
     "radix-ui": "^1",
     "react": "^19",
@@ -119,6 +124,7 @@
     "tailwindcss": "^4",
     "tsdown": "^0.23",
     "typescript": "^7",
+    "vite": "^8",
     "vitest": "^5"
   }
 }

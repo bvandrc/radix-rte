@@ -1,0 +1,117 @@
+import { useEffect, useState } from 'react'
+import {
+  RichTextEditor,
+  RteNoFullscreen,
+} from '@bvandrc/radix-rich-text-editor'
+import { MoonIcon, SunIcon } from 'lucide-react'
+import { useDarkMode } from 'usehooks-ts'
+
+import { Button } from './components/Button'
+import { Demo } from './components/Demo'
+import { RTE_COMPONENTS, renderConfirmDialog } from './rte-components'
+import { BASIC_HTML, EVERY_FEATURE_HTML, LONG_HTML } from './sample-content'
+
+/** Stands in for a save to a server, so the full-screen Save button can be tried. */
+const fakeSave = () =>
+  new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 500))
+
+export const App = () => {
+  const { isDarkMode, toggle } = useDarkMode()
+  const [isToolbarVisible, setIsToolbarVisible] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDarkMode)
+  }, [isDarkMode])
+
+  return (
+    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-8">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-bold text-2xl">Rich text editor playground</h1>
+          <p className="text-muted-foreground text-sm">
+            Running from{' '}
+            <code>{import.meta.env.MODE === 'dist' ? 'dist/' : 'src/'}</code>
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={isDarkMode ? 'Use light mode' : 'Use dark mode'}
+          onClick={toggle}>
+          {isDarkMode ? <SunIcon /> : <MoonIcon />}
+        </Button>
+      </header>
+
+      <Demo
+        title="Every feature"
+        description={`Full screen with a Save button, and shadcn's alert dialog to confirm deleting checked items. Toolbar ${isToolbarVisible ? 'showing' : 'hidden'}.`}
+        initialValue={EVERY_FEATURE_HTML}>
+        {(field) => (
+          <RichTextEditor
+            {...field}
+            label="Every feature"
+            components={RTE_COMPONENTS}
+            renderConfirmDialog={renderConfirmDialog}
+            onSave={fakeSave}
+            onToolbarVisibleChange={setIsToolbarVisible}
+          />
+        )}
+      </Demo>
+
+      <Demo
+        title="No full screen"
+        description="RteNoFullscreen, with no renderConfirmDialog, so it asks with the browser's confirm."
+        initialValue={EVERY_FEATURE_HTML}>
+        {(field) => (
+          <RteNoFullscreen
+            {...field}
+            label="No full screen"
+            components={RTE_COMPONENTS}
+          />
+        )}
+      </Demo>
+
+      <Demo
+        title="Block features off"
+        description="Checklists, code blocks, and tables turned off."
+        initialValue={BASIC_HTML}>
+        {(field) => (
+          <RichTextEditor
+            {...field}
+            label="Block features off"
+            components={RTE_COMPONENTS}
+            features={{ checklist: false, codeBlock: false, table: false }}
+          />
+        )}
+      </Demo>
+
+      <Demo
+        title="Capped height"
+        description="A max-h-48 on the field, so the text scrolls under the toolbar."
+        initialValue={LONG_HTML}>
+        {(field) => (
+          <RichTextEditor
+            {...field}
+            label="Capped height"
+            className="max-h-48"
+            components={RTE_COMPONENTS}
+          />
+        )}
+      </Demo>
+
+      <Demo
+        title="Empty"
+        description="No value, showing the placeholder."
+        initialValue={null}>
+        {(field) => (
+          <RichTextEditor
+            {...field}
+            label="Empty"
+            placeholder="Write something…"
+            components={RTE_COMPONENTS}
+          />
+        )}
+      </Demo>
+    </main>
+  )
+}
