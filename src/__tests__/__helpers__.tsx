@@ -45,7 +45,8 @@ export const BASE_COMPONENTS = {
       {label}
     </DropdownMenu.Item>
   ),
-  DropdownMenuCheckboxItem: DropdownMenu.CheckboxItem,
+  DropdownMenuRadioGroup: DropdownMenu.RadioGroup,
+  DropdownMenuRadioItem: DropdownMenu.RadioItem,
   DropdownMenuSeparator: DropdownMenu.Separator,
 } satisfies RteBaseComponents
 

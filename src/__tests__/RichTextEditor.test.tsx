@@ -2,6 +2,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay } from 'es-toolkit'
 
+import '@/styles.css'
+
 import type { RteFeature } from '@/lib/features'
 import { SELECTORS } from '@/test-support/selectors'
 import { RichTextEditor } from '../RichTextEditor'
@@ -256,7 +258,7 @@ describe('RichTextEditor', () => {
     })
   })
 
-  describe('Checklist auto-delete', () => {
+  describe('Checklist when checked', () => {
     /** Inserts a checklist with two items, via the toolbar. */
     const insertChecklist = async (
       user: ReturnType<typeof userEvent.setup>,
@@ -280,7 +282,52 @@ describe('RichTextEditor', () => {
     const getCheckboxes = (editor: HTMLElement) =>
       editor.querySelectorAll<HTMLInputElement>(CHECKLIST.CHECKBOX)
 
-    it('leaves a checked item in place while auto-delete is off', async () => {
+    /** Whether the checked item's text is drawn struck through. */
+    const getIsCheckedItemStruck = (editor: HTMLElement) => {
+      const item = editor.querySelector(CHECKLIST.CHECKED_ITEM)
+      if (!item) throw new Error('no checked item')
+      return getComputedStyle(item).textDecorationLine === 'line-through'
+    }
+
+    it('strikes a checked item through by default', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+
+      await user.click(getCheckboxes(editor)[0])
+
+      expect(getIsCheckedItemStruck(editor)).toBe(true)
+    })
+
+    it('leaves a checked item unstruck once the list is set to leave checked items as they are', async () => {
+      const user = userEvent.setup()
+      const { editor, onChange } = renderEditor()
+      await insertChecklist(user, editor)
+
+      await clickChecklistMenuItem(user, CHECKLIST.KEEP_CHECKED)
+      await user.click(getCheckboxes(editor)[0])
+
+      expect(getIsCheckedItemStruck(editor)).toBe(false)
+      expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(2)
+      // Saved with the list, so it holds when the HTML is loaded again.
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.stringContaining('data-when-checked="keep"')
+      )
+    })
+
+    it('strikes checked items through again once the list is set back to that', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor()
+      await insertChecklist(user, editor)
+      await clickChecklistMenuItem(user, CHECKLIST.KEEP_CHECKED)
+      await user.click(getCheckboxes(editor)[0])
+
+      await clickChecklistMenuItem(user, CHECKLIST.STRIKE_CHECKED)
+
+      await waitFor(() => expect(getIsCheckedItemStruck(editor)).toBe(true))
+    })
+
+    it('leaves a checked item in place unless deleting is chosen', async () => {
       const user = userEvent.setup()
       const { editor } = renderEditor()
       await insertChecklist(user, editor)
@@ -293,7 +340,7 @@ describe('RichTextEditor', () => {
       expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(2)
     })
 
-    it('removes an item as soon as it is checked once auto-delete is turned on', async () => {
+    it('removes an item as soon as it is checked once deleting is chosen', async () => {
       const user = userEvent.setup()
       const { editor } = renderEditor()
       await insertChecklist(user, editor)
@@ -347,6 +394,25 @@ describe('RichTextEditor', () => {
 
       await waitFor(() =>
         expect(editor.querySelectorAll(CHECKLIST.LIST)).toHaveLength(0)
+      )
+    })
+
+    it('deletes checked items in a list saved with the old auto-delete flag', async () => {
+      const user = userEvent.setup()
+      const { editor } = renderEditor({
+        value: `<ul data-type="taskList" data-auto-delete="true">
+          <li data-type="taskItem" data-checked="false"><p>${ITEM_TEXT.ONE}</p></li>
+          <li data-type="taskItem" data-checked="false"><p>${ITEM_TEXT.TWO}</p></li>
+        </ul>`,
+      })
+
+      await user.click(getCheckboxes(editor)[0])
+
+      await waitFor(() =>
+        expect(editor.querySelectorAll(CHECKLIST.ITEM)).toHaveLength(1)
+      )
+      expect(editor.querySelector(CHECKLIST.UNCHECKED_ITEM)).toHaveTextContent(
+        ITEM_TEXT.TWO
       )
     })
   })

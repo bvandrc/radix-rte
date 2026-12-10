@@ -27,6 +27,8 @@ export const SELECTORS = {
   CHECKLIST: {
     TOGGLE_BTN: RTE_CHECKLIST,
     MENU: `${RTE_CHECKLIST}-menu`,
+    STRIKE_CHECKED: `${RTE_CHECKLIST}-strike-checked`,
+    KEEP_CHECKED: `${RTE_CHECKLIST}-keep-checked`,
     AUTO_DELETE: `${RTE_CHECKLIST}-auto-delete`,
     REMOVE: `${RTE_CHECKLIST}-remove`,
     LIST: 'ul[data-type="taskList"]',
