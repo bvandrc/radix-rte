@@ -2,23 +2,23 @@
 
 import { Fragment, useEffect, useRef } from 'react'
 import type { ChainedCommands } from '@tiptap/core'
-import { BulletList, OrderedList } from '@tiptap/extension-list'
 import { useEditorState } from '@tiptap/react'
 import { mapValues } from 'es-toolkit'
 import {
   Bold,
   Italic,
-  List,
-  ListOrdered,
   type LucideIcon,
   SquareCode,
   Strikethrough,
 } from 'lucide-react'
 import type { MultidimensionalReadonlyArray } from 'type-fest'
 
+import { useCollapseToFit } from '@/hooks/useCollapseToFit'
 import { MARK, NODE } from '@/lib/constants'
 import type { RteFeature, RteFeaturesResolved } from '@/lib/features'
+import { isListFeature, LIST_FEATURES, LISTS } from '@/lib/lists'
 import { ChecklistMenu } from './ChecklistMenu'
+import { ListsMenu } from './ListsMenu'
 import { TableMenu } from './TableMenu'
 import {
   ToolbarButton,
@@ -75,20 +75,8 @@ const BUTTONS = {
     name: MARK.STRIKE,
     toggle: (chain) => chain.toggleStrike(),
   },
-  bulletList: {
-    label: 'Bullet list',
-    testId: 'radix-rte-bullet-list',
-    Icon: List,
-    name: BulletList.name,
-    toggle: (chain) => chain.toggleBulletList(),
-  },
-  orderedList: {
-    label: 'Numbered list',
-    testId: 'radix-rte-numbered-list',
-    Icon: ListOrdered,
-    name: OrderedList.name,
-    toggle: (chain) => chain.toggleOrderedList(),
-  },
+  bulletList: { ...LISTS.bulletList, testId: 'radix-rte-bullet-list' },
+  orderedList: { ...LISTS.orderedList, testId: 'radix-rte-numbered-list' },
   checklist: { Renderer: ChecklistMenu },
   codeBlock: {
     label: 'Code block',
@@ -102,10 +90,9 @@ const BUTTONS = {
 
 /** Every control's feature, in toolbar order, grouped between separators. */
 // TODO (low priority): some day allow groups and order to be configurable by the consumer
-// TODO (low priority): some day allow list menu to be configurable as collapsible
 const GROUPS = [
   ['bold', 'italic', 'strike'],
-  ['bulletList', 'orderedList', 'checklist'],
+  LIST_FEATURES,
   ['codeBlock'],
   ['table'],
 ] as const satisfies MultidimensionalReadonlyArray<RteFeature, 2>
@@ -115,6 +102,24 @@ const getShownGroups = (features: RteFeaturesResolved) =>
   GROUPS.map((group) => group.filter((feature) => features[feature])).filter(
     (group) => group.length > 0
   )
+
+/** How the toolbar lays out its list controls. */
+export type RteToolbarOptions = {
+  /**
+   * How to show the bullet list, numbered list, and checklist controls.
+   *
+   * - `buttons`: a button for each.
+   * - `menu`: one button, opening a menu to pick a list from. Inside a
+   *   checklist, that menu also has what checking an item does.
+   * - `auto`: buttons while the whole toolbar fits without scrolling, and the
+   *   menu once it doesn't, judged by the toolbar's own width rather than the
+   *   screen's, and kept up to date as it resizes.
+   *
+   * With fewer than two of them on, the one left is always a button.
+   * @default 'buttons'
+   */
+  lists?: 'buttons' | 'menu' | 'auto'
+}
 
 export type ToolbarProps = Pick<
   ToolbarMenuProps,
@@ -130,10 +135,13 @@ export type ToolbarProps = Pick<
   features: RteFeaturesResolved
   /** Pinned after the scrolling row of buttons, so it's reachable at any width. */
   pinned?: React.ReactNode
+  /** How it lays out its controls. */
+  options?: RteToolbarOptions
 }
 
 /**
- * The editor's formatting buttons, with the checklist and table menus, and
+ * The editor's formatting buttons, with the checklist and table menus, the
+ * lists menu where `options` collapses the list buttons into one, and
  * whatever's `pinned` at its end.
  */
 export const Toolbar = ({
@@ -145,6 +153,7 @@ export const Toolbar = ({
   isOpen,
   features,
   pinned,
+  options: { lists: listsLayout = 'buttons' } = {},
 }: ToolbarProps) => {
   const active = useEditorState({
     editor,
@@ -169,6 +178,16 @@ export const Toolbar = ({
     if (isOpen) buttonsRowRef.current?.scrollTo({ left: 0 })
   }, [isOpen])
 
+  const listsOn = LIST_FEATURES.filter((feature) => features[feature])
+  // A menu of one would only add a tap.
+  const canCollapseLists = listsOn.length > 1
+  const doesNotFit = useCollapseToFit(
+    buttonsRowRef,
+    canCollapseLists && listsLayout === 'auto'
+  )
+  const showListsMenu =
+    canCollapseLists && (listsLayout === 'menu' || doesNotFit)
+
   const menuProps = {
     editor,
     containerRef,
@@ -178,6 +197,12 @@ export const Toolbar = ({
   } satisfies ToolbarMenuProps
 
   const renderButton = (feature: RteFeature) => {
+    if (showListsMenu && isListFeature(feature)) {
+      // The menu takes the first list's place, and the rest's.
+      return feature === listsOn[0] ? (
+        <ListsMenu key="lists" {...menuProps} lists={listsOn} />
+      ) : null
+    }
     const button: ToolbarButtonSpec = BUTTONS[feature]
     if (isMenuButton(button)) {
       return <button.Renderer key={feature} {...menuProps} />

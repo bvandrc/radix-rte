@@ -31,6 +31,7 @@ import {
   type TableAxis,
   type TablePasteSide,
 } from '@/extensions/table-cut-paste'
+import { useMenuReturnsToEditor } from '@/hooks/useMenuReturnsToEditor'
 import {
   CutColumnsIcon,
   CutRowsIcon,
@@ -101,11 +102,13 @@ export const TableMenu = ({
       }),
     })
 
-  // Dismissing by clicking something outside the editor (another field, say)
-  // means the user has moved on — taking focus back would fight them for it.
-  const wasDismissedFromElsewhere = useRef(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const { triggerProps, contentProps } = useTouchKeepsFocus()
+  const returnToEditor = useMenuReturnsToEditor({
+    editor,
+    containerRef,
+    onToolbarOpenChange,
+  })
   // A long menu (e.g. the in-table one, on a short screen) can be taller than
   // the space both above and below a toolbar midway down the form, so the
   // editor scrolls up to the top of the form to leave it the space below.
@@ -160,6 +163,7 @@ export const TableMenu = ({
         ref={makeRoomForMenu}
         align="start"
         data-testid="radix-rte-table-menu"
+        onCloseAutoFocus={returnToEditor.onCloseAutoFocus}
         onInteractOutside={(e) => {
           const { originalEvent } = e.detail
           const { target } = originalEvent
@@ -173,19 +177,7 @@ export const TableMenu = ({
             e.preventDefault()
             return
           }
-          wasDismissedFromElsewhere.current = !(
-            target instanceof Node && containerRef.current?.contains(target)
-          )
-        }}
-        // Put focus back in the editor rather than on the trigger, so the
-        // toolbar stays open — on touch devices the command's own `focus()`
-        // doesn't survive the menu closing.
-        onCloseAutoFocus={(e) => {
-          e.preventDefault()
-          const keepEditing = !wasDismissedFromElsewhere.current
-          if (keepEditing) editor.commands.focus()
-          onToolbarOpenChange(keepEditing)
-          wasDismissedFromElsewhere.current = false
+          returnToEditor.onInteractOutside(e)
         }}>
         {isInTable ? (
           <>
