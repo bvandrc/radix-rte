@@ -284,7 +284,7 @@ describe('RichTextEditor', () => {
 
     /** Whether the checked item's text is drawn struck through. */
     const getIsCheckedItemStruck = (editor: HTMLElement) => {
-      const item = editor.querySelector(CHECKLIST.CHECKED_ITEM)
+      const item = editor.querySelector(`${CHECKLIST.CHECKED_ITEM} > p`)
       if (!item) throw new Error('no checked item')
       return getComputedStyle(item).textDecorationLine === 'line-through'
     }
@@ -325,6 +325,31 @@ describe('RichTextEditor', () => {
       await clickChecklistMenuItem(user, CHECKLIST.STRIKE_CHECKED)
 
       await waitFor(() => expect(getIsCheckedItemStruck(editor)).toBe(true))
+    })
+
+    it('leaves a checklist nested in a checked item to its own choice', () => {
+      // A color to tell muted text by: the theme's own isn't loaded here.
+      const MUTED_COLOR = 'rgb(1, 2, 3)'
+      const rootStyle = document.documentElement.style
+      rootStyle.setProperty('--color-radix-rte-muted-foreground', MUTED_COLOR)
+      onTestFinished(() => {
+        rootStyle.removeProperty('--color-radix-rte-muted-foreground')
+      })
+      const { editor } = renderEditor({
+        value: `<ul data-type="taskList">
+          <li data-type="taskItem" data-checked="true">
+            <p>${ITEM_TEXT.ONE}</p>
+            <ul data-type="taskList" data-when-checked="keep">
+              <li data-type="taskItem" data-checked="false"><p>${ITEM_TEXT.TWO}</p></li>
+            </ul>
+          </li>
+        </ul>`,
+      })
+
+      const nestedItem = editor.querySelector(CHECKLIST.UNCHECKED_ITEM)
+      if (!nestedItem) throw new Error('no nested item')
+      expect(getIsCheckedItemStruck(editor)).toBe(true)
+      expect(getComputedStyle(nestedItem).color).not.toBe(MUTED_COLOR)
     })
 
     it('leaves a checked item in place unless deleting is chosen', async () => {
