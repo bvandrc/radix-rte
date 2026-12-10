@@ -27,7 +27,7 @@ export const DropdownMenuContent = forwardRef<
 
 /** Applies to an item and a radio item alike. */
 const ITEM_CLASSES =
-  'flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-secondary [&_svg]:size-4'
+  'flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-secondary [&_svg]:size-4'
 
 export const DropdownMenuItem = forwardRef<
   HTMLDivElement,
