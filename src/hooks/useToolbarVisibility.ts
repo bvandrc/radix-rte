@@ -3,7 +3,7 @@
  * field has focus, and always in full screen, so long as it has one.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAfterPress } from '@bvandrc/react-toolkit'
 import { useEventListener } from 'usehooks-ts'
 
@@ -20,7 +20,9 @@ export type ToolbarVisibilityProps = {
  *
  * It opens when focus enters `containerRef` and closes once focus moves to
  * another control -- straight away from the keyboard, and once the press has
- * finished from a pointer.
+ * finished from a pointer. Focus leaving for nowhere closes it too, as when
+ * an on-screen keyboard is put away or a drag closes it, unless a press on
+ * the toolbar took it there.
  */
 export const useToolbarVisibility = ({
   containerRef,
@@ -51,6 +53,11 @@ export const useToolbarVisibility = ({
   // from the keyboard, with no press, happens straight away.
   const afterPress = useAfterPress()
 
+  // Whether the press under way started on the toolbar, rather than in the
+  // text or outside the field. Many toolbar buttons keep focus in the text,
+  // so it's cleared as the press ends rather than when focus comes back.
+  const isPressOnToolbarRef = useRef(false)
+
   useEventListener(
     'focusin',
     () => {
@@ -60,19 +67,34 @@ export const useToolbarVisibility = ({
     listenerRef
   )
 
+  useEventListener('pointerdown', ({ target }) => {
+    isPressOnToolbarRef.current =
+      target instanceof Element &&
+      !!containerRef.current?.contains(target) &&
+      !target.closest('[contenteditable="true"]')
+  })
+  const endPress = () => {
+    isPressOnToolbarRef.current = false
+  }
+  useEventListener('click', endPress)
+  useEventListener('pointercancel', endPress)
+
   // Hide the toolbar once focus has moved to another control. Focus sitting on
-  // the table menu — or nowhere, as it does mid-click — means the user is still
-  // working in this field, so the toolbar stays put rather than blinking.
+  // the table menu means the user is still working in this field, so the
+  // toolbar stays put rather than blinking.
   useEventListener(
     'focusout',
     ({ relatedTarget: next }) => {
       if (
-        !(next instanceof Element) ||
-        next.closest(`[${MENU_CONTENT_ATTR}]`) ||
-        containerRef.current?.contains(next)
+        next instanceof Element &&
+        (next.closest(`[${MENU_CONTENT_ATTR}]`) ||
+          containerRef.current?.contains(next))
       ) {
         return
       }
+      // Nowhere, as Safari leaves it mid-click on a toolbar button, which
+      // doesn't take focus: the click's command hands it back to the text.
+      if (!next && isPressOnToolbarRef.current) return
       afterPress.run(() => setIsToolbarOpen(false))
     },
     listenerRef
