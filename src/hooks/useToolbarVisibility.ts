@@ -81,21 +81,17 @@ export const useToolbarVisibility = ({
   useEventListener(
     'focusout',
     ({ relatedTarget: next }) => {
-      if (
-        next instanceof Element &&
-        (next.closest(`[${MENU_CONTENT_ATTR}]`) ||
-          containerRef.current?.contains(next))
-      ) {
-        return
-      }
-      // Nowhere, as Safari leaves it mid-click on a toolbar button, which
-      // doesn't take focus: the click's command hands it back to the text.
-      if (
-        !next &&
-        isPressOnToolbar(afterPress.pressTarget(), containerRef.current)
-      ) {
-        return
-      }
+      // Focus going nowhere still counts when a press on the toolbar sent it
+      // there: Safari's toolbar buttons don't take focus, and the click's
+      // command hands it back to the text.
+      const isStillInField =
+        next instanceof Element
+          ? !!(
+              next.closest(`[${MENU_CONTENT_ATTR}]`) ||
+              containerRef.current?.contains(next)
+            )
+          : isPressOnToolbar(afterPress.pressTarget(), containerRef.current)
+      if (isStillInField) return
       afterPress.run(() => setIsToolbarOpen(false))
     },
     listenerRef
