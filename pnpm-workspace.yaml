@@ -1,2 +1,7 @@
 minimumReleaseAgeExclude:
   - '@bvandrc/react-toolkit@2.12.1'
+
+# Builds its dist on install, while it's installed from a git branch until
+# 2.15.0 ships. pnpm only takes the exact commit here.
+allowBuilds:
+  '@bvandrc/react-toolkit@https://codeload.github.com/bvandrc/react-toolkit/tar.gz/7ebedf35ad12c65e22e153ba66ef7dbaf7508468': true

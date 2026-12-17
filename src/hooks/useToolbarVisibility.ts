@@ -3,12 +3,25 @@
  * field has focus, and always in full screen, so long as it has one.
  */
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAfterPress } from '@bvandrc/react-toolkit'
 import { useEventListener } from 'usehooks-ts'
 
 /** Radix marks its portaled menu with this, which is how focus lands there. */
 const MENU_CONTENT_ATTR = 'data-radix-menu-content'
+
+/** Whether a press went down on the toolbar, rather than in the text or outside the field. */
+const isPressOnToolbar = (
+  target: Node | null,
+  container: HTMLElement | null
+) => {
+  const element = target instanceof Element ? target : target?.parentElement
+  return (
+    !!element &&
+    !!container?.contains(element) &&
+    !element.closest('[contenteditable="true"]')
+  )
+}
 
 export type ToolbarVisibilityProps = {
   /** Reports whether the toolbar is showing: once on mount, and again each time that changes. */
@@ -53,11 +66,6 @@ export const useToolbarVisibility = ({
   // from the keyboard, with no press, happens straight away.
   const afterPress = useAfterPress()
 
-  // Whether the press under way started on the toolbar, rather than in the
-  // text or outside the field. Many toolbar buttons keep focus in the text,
-  // so it's cleared as the press ends rather than when focus comes back.
-  const isPressOnToolbarRef = useRef(false)
-
   useEventListener(
     'focusin',
     () => {
@@ -66,18 +74,6 @@ export const useToolbarVisibility = ({
     },
     listenerRef
   )
-
-  useEventListener('pointerdown', ({ target }) => {
-    isPressOnToolbarRef.current =
-      target instanceof Element &&
-      !!containerRef.current?.contains(target) &&
-      !target.closest('[contenteditable="true"]')
-  })
-  const endPress = () => {
-    isPressOnToolbarRef.current = false
-  }
-  useEventListener('click', endPress)
-  useEventListener('pointercancel', endPress)
 
   // Hide the toolbar once focus has moved to another control. Focus sitting on
   // the table menu means the user is still working in this field, so the
@@ -94,7 +90,12 @@ export const useToolbarVisibility = ({
       }
       // Nowhere, as Safari leaves it mid-click on a toolbar button, which
       // doesn't take focus: the click's command hands it back to the text.
-      if (!next && isPressOnToolbarRef.current) return
+      if (
+        !next &&
+        isPressOnToolbar(afterPress.pressTarget(), containerRef.current)
+      ) {
+        return
+      }
       afterPress.run(() => setIsToolbarOpen(false))
     },
     listenerRef
