@@ -71,7 +71,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@bvandrc/react-toolkit": "github:bvandrc/react-toolkit#feat/keyboard-open-and-dismiss-on-drag",
+    "@bvandrc/react-toolkit": "^2.15",
     "@tiptap/core": "^3",
     "@tiptap/extension-list": "^3",
     "@tiptap/extension-table": "^3",
