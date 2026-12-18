@@ -1,6 +1,7 @@
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -256,6 +257,49 @@ describe('RichTextEditor', () => {
       await delay(50)
 
       expect(onError).not.toHaveBeenCalled()
+    })
+
+    it('closes once focus leaves for nowhere, as putting an on-screen keyboard away does', async () => {
+      const user = userEvent.setup()
+      const onToolbarVisibleChange = vi.fn()
+      const { editor } = renderEditor({ onToolbarVisibleChange })
+      await user.click(editor)
+
+      act(() => editor.blur())
+
+      expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(false)
+    })
+
+    it('stays open through a press on the toolbar that leaves focus nowhere, as Safari does', async () => {
+      const user = userEvent.setup()
+      const onToolbarVisibleChange = vi.fn()
+      const { editor } = renderEditor({ onToolbarVisibleChange })
+      await user.click(editor)
+      const toolbar = screen.getByTestId(TOOLBAR)
+
+      // Safari's buttons don't take focus, so a press on one, or on the bar
+      // around them, leaves it nowhere.
+      fireEvent.pointerDown(toolbar)
+      act(() => editor.blur())
+      fireEvent.pointerUp(toolbar)
+      fireEvent.click(toolbar)
+      await delay(50)
+
+      expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(true)
+    })
+
+    it('closes on a later blur to nowhere once a toolbar press has finished', async () => {
+      const user = userEvent.setup()
+      const onToolbarVisibleChange = vi.fn()
+      const { editor } = renderEditor({ onToolbarVisibleChange })
+      await user.click(editor)
+      await user.click(screen.getByTestId(BOLD_BTN))
+      // Past the task after its click, where the press counts as finished.
+      await delay(50)
+
+      act(() => editor.blur())
+
+      expect(onToolbarVisibleChange).toHaveBeenLastCalledWith(false)
     })
 
     it('closes as soon as focus tabs away', async () => {

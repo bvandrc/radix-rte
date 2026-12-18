@@ -10,6 +10,19 @@ import { useEventListener } from 'usehooks-ts'
 /** Radix marks its portaled menu with this, which is how focus lands there. */
 const MENU_CONTENT_ATTR = 'data-radix-menu-content'
 
+/** Whether a press went down on the toolbar, rather than in the text or outside the field. */
+const isPressOnToolbar = (
+  target: Node | null,
+  container: HTMLElement | null
+) => {
+  const element = target instanceof Element ? target : target?.parentElement
+  return (
+    !!element &&
+    !!container?.contains(element) &&
+    !element.closest('[contenteditable="true"]')
+  )
+}
+
 export type ToolbarVisibilityProps = {
   /** Reports whether the toolbar is showing: once on mount, and again each time that changes. */
   onToolbarVisibleChange?: (isVisible: boolean) => void
@@ -20,7 +33,9 @@ export type ToolbarVisibilityProps = {
  *
  * It opens when focus enters `containerRef` and closes once focus moves to
  * another control -- straight away from the keyboard, and once the press has
- * finished from a pointer.
+ * finished from a pointer. Focus leaving for nowhere closes it too, as when
+ * an on-screen keyboard is put away or a drag closes it, unless a press on
+ * the toolbar took it there.
  */
 export const useToolbarVisibility = ({
   containerRef,
@@ -61,18 +76,22 @@ export const useToolbarVisibility = ({
   )
 
   // Hide the toolbar once focus has moved to another control. Focus sitting on
-  // the table menu — or nowhere, as it does mid-click — means the user is still
-  // working in this field, so the toolbar stays put rather than blinking.
+  // the table menu means the user is still working in this field, so the
+  // toolbar stays put rather than blinking.
   useEventListener(
     'focusout',
     ({ relatedTarget: next }) => {
-      if (
-        !(next instanceof Element) ||
-        next.closest(`[${MENU_CONTENT_ATTR}]`) ||
-        containerRef.current?.contains(next)
-      ) {
-        return
-      }
+      // Focus going nowhere still counts when a press on the toolbar sent it
+      // there: Safari's toolbar buttons don't take focus, and the click's
+      // command hands it back to the text.
+      const isStillInField =
+        next instanceof Element
+          ? !!(
+              next.closest(`[${MENU_CONTENT_ATTR}]`) ||
+              containerRef.current?.contains(next)
+            )
+          : isPressOnToolbar(afterPress.pressTarget(), containerRef.current)
+      if (isStillInField) return
       afterPress.run(() => setIsToolbarOpen(false))
     },
     listenerRef
