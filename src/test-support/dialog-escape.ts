@@ -3,6 +3,7 @@
  * under test that has to cope with it without rendering the dialog itself.
  */
 
+import { createListeners } from '@bvandrc/react-toolkit'
 import { onTestFinished } from 'vitest'
 
 /**
@@ -19,8 +20,7 @@ export const mockDialogEscape = () => {
     }
     event.preventDefault()
   }
-  document.addEventListener('keydown', handleEscape, true)
-  onTestFinished(() =>
-    document.removeEventListener('keydown', handleEscape, true)
-  )
+  const { listen, abort } = createListeners(document, { capture: true })
+  listen('keydown', handleEscape)
+  onTestFinished(abort)
 }

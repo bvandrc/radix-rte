@@ -6,6 +6,7 @@
  * to show what can be cut or pasted.
  */
 
+import { createListeners } from '@bvandrc/react-toolkit'
 import { Extension, type RawCommands } from '@tiptap/core'
 import { Table } from '@tiptap/extension-table'
 import { type EditorState, Plugin, PluginKey } from '@tiptap/pm/state'
@@ -196,11 +197,9 @@ const tableCutPlugin = new Plugin<PendingTableCut | null>({
         view.dispatch(view.state.tr.setMeta(tableCutKey, null))
       }
     }
-    window.addEventListener('keydown', dropCutOnEscape, true)
-    return {
-      destroy: () =>
-        window.removeEventListener('keydown', dropCutOnEscape, true),
-    }
+    const { listen, abort } = createListeners(window, { capture: true })
+    listen('keydown', dropCutOnEscape)
+    return { destroy: abort }
   },
   props: {
     // Outlines the cut cells, the way a spreadsheet marks its own cut.
